@@ -34,4 +34,5 @@ export interface KomodoroState {
   lastActiveDate: string; // YYYY-MM-DD local date
   sessionLogs: SessionLogItem[];
   settings: TimerSettings;
+  fruitNinjaBestScore?: number;
 }

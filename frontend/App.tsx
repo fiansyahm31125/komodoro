@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { SlidersHorizontal, Volume2, VolumeX, Zap } from 'lucide-react';
+import { SlidersHorizontal, Swords, Volume2, VolumeX, Zap } from 'lucide-react';
 import { DailyStatsBento } from './components/DailyStatsBento';
+import { FruitNinjaGame } from './components/FruitNinjaGame';
 import { KomodoLogo } from './components/KomodoLogo';
 import { SettingsModal } from './components/SettingsModal';
 import { TaskQueueRail } from './components/TaskQueueRail';
@@ -27,6 +28,7 @@ export default function App() {
   const [remainingSeconds, setRemainingSeconds] = useState<number>(25 * 60);
   const [isRunning, setIsRunning] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [gameOpen, setGameOpen] = useState(false);
 
   const deadlineRef = useRef<number | null>(null);
   const stateRef = useRef(state);
@@ -199,7 +201,7 @@ export default function App() {
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
           target.isContentEditable);
-      if (isEditable || settingsOpen) return;
+      if (isEditable || settingsOpen || gameOpen) return;
 
       if (e.code === 'Space') {
         e.preventDefault();
@@ -212,7 +214,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleToggleRun, handleReset, settingsOpen]);
+  }, [handleToggleRun, handleReset, settingsOpen, gameOpen]);
 
   function handleSelectTask(id: string) {
     setState((prev) => ({ ...prev, activeTaskId: id }));
@@ -290,6 +292,13 @@ export default function App() {
     }));
   }
 
+  function handleSaveBestScore(nextScore: number) {
+    setState((prev) => ({
+      ...prev,
+      fruitNinjaBestScore: Math.max(prev.fruitNinjaBestScore ?? 0, nextScore),
+    }));
+  }
+
   const estimatedFinish = useMemo(
     () => calculateEstimatedFinish(state.tasks, remainingSeconds, mode, state.settings),
     [state.tasks, remainingSeconds, mode, state.settings],
@@ -347,6 +356,17 @@ export default function App() {
                 <span className="hidden sm:inline"> sesi</span>
               </span>
             </div>
+
+            <button
+              id="fruit-ninja-btn"
+              type="button"
+              onClick={() => setGameOpen(true)}
+              aria-label="Main mini-game Fruit Ninja"
+              title="Main Fruit Ninja"
+              className="inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-tangerine hover:text-on-tangerine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
+            >
+              <Swords className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
 
             <button
               id="sound-toggle-btn"
@@ -427,6 +447,17 @@ export default function App() {
           onSave={handleSaveSettings}
           onResetToday={handleResetToday}
           onClose={() => setSettingsOpen(false)}
+        />
+      )}
+
+      {gameOpen && (
+        <FruitNinjaGame
+          bestScore={state.fruitNinjaBestScore ?? 0}
+          soundEnabled={state.settings.soundEnabled}
+          timerBadge={formatClock(remainingSeconds)}
+          onBestScore={handleSaveBestScore}
+          onToggleSound={handleToggleSound}
+          onClose={() => setGameOpen(false)}
         />
       )}
     </div>

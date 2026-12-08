@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.4',
+    title: 'Mini-Game Komodoro Fruit Ninja Offline',
+    date: '2026-12-08',
+    summary:
+      'Tambahan mini-game Fruit Ninja 60 FPS lengkap dengan aset grafis buatan Gemini (papan kayu dojo, semangka, jeruk, apel hijau, mangga) untuk hiburan saat jeda istirahat.',
+    items: [
+      {
+        category: 'new',
+        text: 'Mini-game Komodoro Fruit Ninja yang dapat dibuka kapan saja lewat tombol pedang di header (sambil tetap memantau countdown Pomodoro di pojok atas).',
+      },
+      {
+        category: 'new',
+        text: 'Aset grafis offline buatan Gemini (dojo kayu + 4 sprite buah transparan), efek tebasan katana bercahaya, buah terbelah dua, cipratan jus, bom dengan sumbu menyala, combo, suara Web Audio, dan skor tertinggi yang tersimpan lokal.',
+      },
+    ],
+  },
+  {
     version: '0.1.3',
     title: 'Tema Programmer & Log Sesi Bersih',
     date: '2026-12-08',
