@@ -314,36 +314,37 @@ export default function App() {
         </div>
       )}
 
-      <div className="w-full max-w-7xl mx-auto p-page-margin pb-4 flex flex-col gap-gutter-md flex-1">
+      <div className="w-full max-w-7xl mx-auto p-3 sm:p-page-margin pb-3 sm:pb-4 flex flex-col gap-3 sm:gap-gutter-md flex-1">
         {/* Top Header Strip */}
-        <header className="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-sm py-gutter-xs">
-          <div className="flex items-center gap-gutter-md">
+        <header className="flex items-center justify-between gap-2 sm:gap-gutter-md px-0.5 sm:px-gutter-sm py-0.5 sm:py-gutter-xs">
+          <div className="flex items-center gap-2 sm:gap-gutter-md min-w-0">
             {/* Brand Wordmark: K replaced by Komodo symbol */}
             <div
-              className="inline-flex items-center gap-gutter-xs text-light-primary select-none"
+              className="inline-flex items-center gap-1 sm:gap-gutter-xs text-light-primary select-none shrink-0"
               aria-label="komodoro"
             >
               <span
-                className="inline-flex items-center justify-center w-11 h-11 rounded-md bg-mint text-on-mint shrink-0"
+                className="inline-flex items-center justify-center w-8 h-8 sm:w-11 sm:h-11 rounded-md bg-mint text-on-mint shrink-0"
                 aria-hidden="true"
               >
-                <KomodoLogo className="w-8 h-8" />
+                <KomodoLogo className="w-6 h-6 sm:w-8 sm:h-8" />
               </span>
-              <span className="font-headline text-headline-lg text-on-cream tracking-tight">
+              <span className="font-headline text-headline-md sm:text-headline-lg text-on-cream tracking-tight">
                 omodoro
               </span>
             </div>
 
-            <span className="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">
+            <span className="hidden md:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">
               RUANG FOKUS HARIAN
             </span>
           </div>
 
-          <div className="flex items-center gap-gutter-sm">
-            <div className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-butter text-on-butter">
-              <Zap className="w-4 h-4 fill-current shrink-0" aria-hidden="true" />
-              <span id="header-session-badge" className="font-body text-label-lg tabular-nums">
-                {state.completedSessionsToday}/{state.settings.dailyTargetSessions} sesi
+          <div className="flex items-center gap-1.5 sm:gap-gutter-sm shrink-0">
+            <div className="inline-flex items-center gap-1 sm:gap-gutter-xs px-2.5 py-1 sm:px-gutter-md sm:py-gutter-sm rounded-full bg-butter text-on-butter">
+              <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current shrink-0" aria-hidden="true" />
+              <span id="header-session-badge" className="font-body text-label-sm sm:text-label-lg font-semibold tabular-nums">
+                {state.completedSessionsToday}/{state.settings.dailyTargetSessions}
+                <span className="hidden sm:inline"> sesi</span>
               </span>
             </div>
 
@@ -354,12 +355,12 @@ export default function App() {
               aria-label="Aktifkan atau matikan suara pengingat"
               aria-pressed={state.settings.soundEnabled}
               title={state.settings.soundEnabled ? 'Suara aktif' : 'Suara nonaktif'}
-              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-mint hover:text-on-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
+              className="inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-mint hover:text-on-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
             >
               {state.settings.soundEnabled ? (
-                <Volume2 className="w-5 h-5" />
+                <Volume2 className="w-4 h-4 sm:w-5 sm:h-5" />
               ) : (
-                <VolumeX className="w-5 h-5" />
+                <VolumeX className="w-4 h-4 sm:w-5 sm:h-5" />
               )}
             </button>
 
@@ -369,26 +370,28 @@ export default function App() {
               onClick={() => setSettingsOpen(true)}
               aria-label="Buka pengaturan timer"
               title="Pengaturan durasi"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-mint hover:text-on-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
+              className="inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-mint hover:text-on-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
             >
-              <SlidersHorizontal className="w-5 h-5" />
+              <SlidersHorizontal className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           </div>
         </header>
 
-        {/* Asymmetric 4:8 Split Workspace */}
-        <main className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch flex-1">
-          <TaskQueueRail
-            tasks={state.tasks}
-            activeTaskId={activeTask?.id ?? null}
-            estimatedFinish={estimatedFinish}
-            onSelectTask={handleSelectTask}
-            onToggleTask={handleToggleTask}
-            onAddTask={handleAddTask}
-            onDeleteTask={handleDeleteTask}
-          />
+        {/* Asymmetric 4:8 Split Workspace (Timer first on compact Calculator view) */}
+        <main className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-gutter-md items-stretch flex-1">
+          <div className="order-2 lg:order-1 lg:col-span-4 flex flex-col">
+            <TaskQueueRail
+              tasks={state.tasks}
+              activeTaskId={activeTask?.id ?? null}
+              estimatedFinish={estimatedFinish}
+              onSelectTask={handleSelectTask}
+              onToggleTask={handleToggleTask}
+              onAddTask={handleAddTask}
+              onDeleteTask={handleDeleteTask}
+            />
+          </div>
 
-          <div className="lg:col-span-8 flex flex-col gap-gutter-md">
+          <div className="order-1 lg:order-2 lg:col-span-8 flex flex-col gap-3 sm:gap-gutter-md">
             <TimerStage
               mode={mode}
               remainingSeconds={remainingSeconds}

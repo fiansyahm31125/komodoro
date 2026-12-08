@@ -459,7 +459,7 @@ export function UpdateDialog({ updater }: { updater: AppUpdateState }) {
         <div
           id="update-popover"
           role="status"
-          className="fixed bottom-11 right-4 z-[100] w-80 rounded-xl border border-light-outline-variant bg-cream p-4 text-on-cream shadow-xl"
+          className="fixed bottom-11 right-3 sm:right-4 z-[100] w-[min(calc(100vw-24px),320px)] rounded-xl border border-light-outline-variant bg-cream p-4 text-on-cream shadow-xl"
         >
           <div className="flex items-center justify-between gap-2">
             <p className="font-headline text-title-md text-light-on-surface">

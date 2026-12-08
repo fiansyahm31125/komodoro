@@ -36,22 +36,22 @@ export function DailyStatsBento({
       {/* 3-Column Daily Stats Bento Row */}
       <section
         aria-label="Statistik Sesi Harian"
-        className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch"
+        className="grid grid-cols-3 gap-2 sm:gap-gutter-md items-stretch"
       >
         {/* Stat 1: Mint */}
-        <article className="h-full bg-mint text-on-mint rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
-          <header className="flex items-center justify-between gap-gutter-sm">
-            <h3 className="font-headline text-headline-md">Sesi Hari Ini</h3>
-            <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+        <article className="h-full bg-mint text-on-mint rounded-lg sm:rounded-xl p-3 sm:p-gutter-lg flex flex-col justify-between gap-1.5 sm:gap-gutter-md">
+          <header className="flex items-center justify-between gap-1 sm:gap-gutter-sm">
+            <h3 className="font-headline text-label-sm sm:text-headline-md truncate">Sesi</h3>
+            <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" aria-hidden="true" />
           </header>
-          <div className="flex flex-col gap-gutter-xs">
+          <div className="flex flex-col gap-0.5 sm:gap-gutter-xs">
             <p
               id="stat-sessions"
-              className="font-headline text-display-lg-mobile lg:text-display-lg tabular-nums"
+              className="font-headline text-headline-md sm:text-display-lg-mobile lg:text-display-lg tabular-nums"
             >
-              {completedSessionsToday} / {dailyTargetSessions}
+              {completedSessionsToday}/{dailyTargetSessions}
             </p>
-            <p className="font-body text-body-md">
+            <p className="hidden sm:block font-body text-body-md">
               {remainingTarget > 0
                 ? `${remainingTarget} sesi lagi menuju target`
                 : 'Target harian tercapai!'}
@@ -60,33 +60,33 @@ export function DailyStatsBento({
         </article>
 
         {/* Stat 2: Butter */}
-        <article className="h-full bg-butter text-on-butter rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
-          <header className="flex items-center justify-between gap-gutter-sm">
-            <h3 className="font-headline text-headline-md">Total Fokus</h3>
-            <Clock className="w-5 h-5 shrink-0" aria-hidden="true" />
+        <article className="h-full bg-butter text-on-butter rounded-lg sm:rounded-xl p-3 sm:p-gutter-lg flex flex-col justify-between gap-1.5 sm:gap-gutter-md">
+          <header className="flex items-center justify-between gap-1 sm:gap-gutter-sm">
+            <h3 className="font-headline text-label-sm sm:text-headline-md truncate">Fokus</h3>
+            <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" aria-hidden="true" />
           </header>
-          <div className="flex flex-col gap-gutter-xs">
+          <div className="flex flex-col gap-0.5 sm:gap-gutter-xs">
             <p
               id="stat-minutes"
-              className="font-headline text-display-lg-mobile lg:text-display-lg tabular-nums"
+              className="font-headline text-headline-md sm:text-display-lg-mobile lg:text-display-lg tabular-nums"
             >
-              {totalMinutesToday} mnt
+              {totalMinutesToday}m
             </p>
-            <p className="font-body text-body-md">{deltaText}</p>
+            <p className="hidden sm:block font-body text-body-md">{deltaText}</p>
           </div>
         </article>
 
         {/* Stat 3: Cobalt */}
-        <article className="h-full bg-cobalt text-on-cobalt rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
-          <header className="flex items-center justify-between gap-gutter-sm">
-            <h3 className="font-headline text-headline-md">Runtutan</h3>
-            <Flame className="w-5 h-5 shrink-0" aria-hidden="true" />
+        <article className="h-full bg-cobalt text-on-cobalt rounded-lg sm:rounded-xl p-3 sm:p-gutter-lg flex flex-col justify-between gap-1.5 sm:gap-gutter-md">
+          <header className="flex items-center justify-between gap-1 sm:gap-gutter-sm">
+            <h3 className="font-headline text-label-sm sm:text-headline-md truncate">Runtutan</h3>
+            <Flame className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" aria-hidden="true" />
           </header>
-          <div className="flex flex-col gap-gutter-xs">
-            <p className="font-headline text-display-lg-mobile lg:text-display-lg tabular-nums">
-              {streakDays} hari
+          <div className="flex flex-col gap-0.5 sm:gap-gutter-xs">
+            <p className="font-headline text-headline-md sm:text-display-lg-mobile lg:text-display-lg tabular-nums">
+              {streakDays} hr
             </p>
-            <p className="font-body text-body-md">Konsisten sejak {streakStartDayLabel}</p>
+            <p className="hidden sm:block font-body text-body-md">Konsisten sejak {streakStartDayLabel}</p>
           </div>
         </article>
       </section>
@@ -94,7 +94,7 @@ export function DailyStatsBento({
       {/* Completed Sessions Log Strip */}
       <section
         aria-label="Riwayat Sesi Selesai"
-        className="bg-blush text-on-blush rounded-xl p-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm"
+        className="bg-blush text-on-blush rounded-xl p-3 sm:p-gutter-md flex flex-wrap items-center justify-between gap-2 sm:gap-gutter-sm"
       >
         <div className="flex items-center gap-gutter-sm">
           <History className="w-4 h-4 shrink-0" aria-hidden="true" />

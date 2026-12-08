@@ -30,7 +30,7 @@ fn state_path(app: &AppHandle) -> Result<PathBuf, String> {
 fn window_bounds_path(app: &AppHandle) -> Result<PathBuf, String> {
     app.path()
         .app_data_dir()
-        .map(|dir| dir.join("window-bounds.json"))
+        .map(|dir| dir.join("window-bounds-v2.json"))
         .map_err(|error| error.to_string())
 }
 
@@ -48,14 +48,19 @@ fn write_json_atomic<T: Serialize>(path: &Path, value: &T) -> Result<(), String>
     Ok(())
 }
 
+const COMPACT_WIDTH: f64 = 360.0;
+const COMPACT_HEIGHT: f64 = 560.0;
+const MIN_WIDTH: f64 = 320.0;
+const MIN_HEIGHT: f64 = 460.0;
+
 fn compute_proper_window_size(work_w: u32, work_h: u32, scale_factor: f64) -> (f64, f64) {
     let scale = if scale_factor > 0.1 { scale_factor } else { 1.0 };
     let avail_w = work_w as f64 / scale;
     let avail_h = work_h as f64 / scale;
-    let max_w = (avail_w - 32.0).max(720.0);
-    let max_h = (avail_h - 24.0).max(480.0);
-    let w = (avail_w * 0.84).clamp(760.0, 1360.0).min(max_w).round();
-    let h = (avail_h * 0.85).clamp(500.0, 860.0).min(max_h).round();
+    let max_w = (avail_w - 24.0).max(MIN_WIDTH);
+    let max_h = (avail_h - 24.0).max(MIN_HEIGHT);
+    let w = COMPACT_WIDTH.min(max_w).max(MIN_WIDTH).round();
+    let h = COMPACT_HEIGHT.min(max_h).max(MIN_HEIGHT).round();
     (w, h)
 }
 
@@ -67,11 +72,11 @@ fn clamp_bounds_to_work_area(
     scale_factor: f64,
 ) -> (f64, f64) {
     let scale = if scale_factor > 0.1 { scale_factor } else { 1.0 };
-    let avail_w = (work_w as f64 / scale - 16.0).max(720.0);
-    let avail_h = (work_h as f64 / scale - 16.0).max(480.0);
+    let avail_w = (work_w as f64 / scale - 16.0).max(MIN_WIDTH);
+    let avail_h = (work_h as f64 / scale - 16.0).max(MIN_HEIGHT);
     (
-        width.clamp(720.0, avail_w).round(),
-        height.clamp(480.0, avail_h).round(),
+        width.clamp(MIN_WIDTH, avail_w).round(),
+        height.clamp(MIN_HEIGHT, avail_h).round(),
     )
 }
 
@@ -88,7 +93,7 @@ fn apply_proper_window_bounds(win: &WebviewWindow, bounds: &WindowBounds) -> (f6
         let scale = monitor.scale_factor();
         let (auto_w, auto_h) = compute_proper_window_size(work.size.width, work.size.height, scale);
         let (target_w, target_h) =
-            if bounds.user_resized && bounds.width >= 720.0 && bounds.height >= 480.0 {
+            if bounds.user_resized && bounds.width >= MIN_WIDTH && bounds.height >= MIN_HEIGHT {
                 clamp_bounds_to_work_area(
                     bounds.width,
                     bounds.height,
@@ -103,7 +108,7 @@ fn apply_proper_window_bounds(win: &WebviewWindow, bounds: &WindowBounds) -> (f6
         let _ = win.center();
         return (target_w, target_h, scale);
     }
-    (1140.0, 640.0, 1.0)
+    (COMPACT_WIDTH, COMPACT_HEIGHT, 1.0)
 }
 
 #[tauri::command]
@@ -190,7 +195,7 @@ fn main() {
         .plugin(tauri_plugin_process::init())
         .setup(|app| {
             if let Some(main_win) = app.get_webview_window("main") {
-                let bounds_file = app.path().app_data_dir()?.join("window-bounds.json");
+                let bounds_file = app.path().app_data_dir()?.join("window-bounds-v2.json");
                 let saved = load_window_bounds(&bounds_file);
                 let (init_w, init_h, scale) = apply_proper_window_bounds(&main_win, &saved);
                 let state_bounds = Arc::new(Mutex::new((saved, init_w, init_h, scale)));
@@ -234,8 +239,8 @@ fn main() {
                             let cur_scale = win_ref.scale_factor().unwrap_or(guard.3);
                             let lw = (phys.width as f64 / cur_scale).round();
                             let lh = (phys.height as f64 / cur_scale).round();
-                            if lw >= 720.0
-                                && lh >= 480.0
+                            if lw >= MIN_WIDTH
+                                && lh >= MIN_HEIGHT
                                 && ((lw - guard.1).abs() > 6.0 || (lh - guard.2).abs() > 6.0)
                             {
                                 guard.0 = WindowBounds {
@@ -271,16 +276,15 @@ mod tests {
     #[test]
     fn compute_proper_window_size_scales_safely_within_work_area() {
         let (w_laptop, h_laptop) = compute_proper_window_size(1366, 728, 1.0);
-        assert!(w_laptop >= 900.0 && w_laptop <= 1250.0);
-        assert!(h_laptop >= 560.0 && h_laptop <= 700.0);
-        assert!(h_laptop < 728.0);
+        assert_eq!(w_laptop, 360.0);
+        assert_eq!(h_laptop, 560.0);
 
         let (w_fhd, h_fhd) = compute_proper_window_size(1920, 1040, 1.0);
-        assert_eq!(w_fhd, 1360.0);
-        assert_eq!(h_fhd, 860.0);
+        assert_eq!(w_fhd, 360.0);
+        assert_eq!(h_fhd, 560.0);
 
         let (w_hidpi, h_hidpi) = compute_proper_window_size(2560, 1440, 2.0);
-        assert!(w_hidpi < 1280.0);
-        assert!(h_hidpi < 720.0);
+        assert_eq!(w_hidpi, 360.0);
+        assert_eq!(h_hidpi, 560.0);
     }
 }

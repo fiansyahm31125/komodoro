@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.2',
+    title: 'Mode Ringkas Seukuran Kalkulator (360×560)',
+    date: '2026-12-08',
+    summary:
+      'Ukuran default dan restore Komodoro kini ringkas seukuran Windows Calculator (360×560) dengan tata letak responsif Timer di bagian atas.',
+    items: [
+      {
+        category: 'improved',
+        text: 'Ukuran jendela default dan saat unmaximize kini 360×560 (min 320×460) agar nyaman ditaruh di samping editor atau browser, dan tetap melebar penuh saat maximize.',
+      },
+      {
+        category: 'improved',
+        text: 'Tata letak mode ringkas menampilkan header 1 baris, Timer Pomodoro di paling atas, dan 3 kartu statistik sejajar tanpa horizontal overflow.',
+      },
+    ],
+  },
+  {
     version: '0.1.1',
     title: 'Ukuran Jendela Proper & Auto-Fit Monitor',
     date: '2026-12-08',

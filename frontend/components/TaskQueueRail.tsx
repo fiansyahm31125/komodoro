@@ -38,7 +38,7 @@ export function TaskQueueRail({
   return (
     <section
       aria-label="Antrean Tugas"
-      className="lg:col-span-4 bg-light-surface-container-low rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md"
+      className="h-full bg-light-surface-container-low rounded-xl p-4 sm:p-gutter-lg flex flex-col justify-between gap-3 sm:gap-gutter-md"
     >
       <div className="flex flex-col gap-gutter-md">
         <div className="flex items-center justify-between gap-gutter-sm">
