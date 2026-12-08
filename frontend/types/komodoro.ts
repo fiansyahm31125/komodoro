@@ -1,0 +1,37 @@
+export type TimerMode = 'focus' | 'short' | 'long';
+
+export interface TaskItem {
+  id: string;
+  title: string;
+  completedSessions: number;
+  targetSessions: number;
+  completed: boolean;
+}
+
+export interface SessionLogItem {
+  id: string;
+  time: string;
+  taskTitle: string;
+  minutes: number;
+}
+
+export interface TimerSettings {
+  focusMinutes: number;
+  shortBreakMinutes: number;
+  longBreakMinutes: number;
+  dailyTargetSessions: number;
+  soundEnabled: boolean;
+}
+
+export interface KomodoroState {
+  tasks: TaskItem[];
+  activeTaskId: string | null;
+  completedSessionsToday: number;
+  totalMinutesToday: number;
+  yesterdayMinutes: number;
+  streakDays: number;
+  streakStartDayLabel: string;
+  lastActiveDate: string; // YYYY-MM-DD local date
+  sessionLogs: SessionLogItem[];
+  settings: TimerSettings;
+}

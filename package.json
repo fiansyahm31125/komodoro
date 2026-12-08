@@ -1,0 +1,31 @@
+{
+  "name": "komodoro",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite frontend --config vite.config.ts --host 127.0.0.1 --port 1421 --strictPort",
+    "build": "tsc --noEmit && vite build frontend --config vite.config.ts --outDir ../dist --emptyOutDir",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@fontsource/fragment-mono": "^5.2.5",
+    "@fontsource/fredoka": "^5.2.5",
+    "@fontsource/noto-sans": "^5.2.5",
+    "@tauri-apps/api": "^2.13.0",
+    "lucide-react": "^0.546.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2",
+    "@types/react": "^19.3.1",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.0"
+  }
+}

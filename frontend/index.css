@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+@theme {
+  /* Color Palette — Stitch Komodoro Design Tokens */
+  --color-cream: #FAF6EE;
+  --color-on-cream: #181C1A;
+  --color-mint: #A5F2D0;
+  --color-on-mint: #002116;
+  --color-butter: #FFE89E;
+  --color-on-butter: #261E00;
+  --color-cobalt: #1E40AF;
+  --color-on-cobalt: #FFFFFF;
+  --color-tangerine: #FF7A45;
+  --color-on-tangerine: #1E0A00;
+  --color-blush: #FFD6E0;
+  --color-on-blush: #380B18;
+
+  --color-light-primary: #00563E;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #1F6F54;
+  --color-light-on-primary-container: #FFFFFF;
+  --color-light-secondary: #496457;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #CBEAD9;
+  --color-light-on-secondary-container: #181C1A;
+  --color-light-tertiary: #783733;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #FFDAD6;
+  --color-light-on-tertiary-container: #3B0808;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #FAF6EE;
+  --color-light-on-background: #181C1A;
+  --color-light-surface: #FAF6EE;
+  --color-light-on-surface: #181C1A;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F4EFE4;
+  --color-light-surface-container: #EDE6D8;
+  --color-light-surface-container-high: #E4DCCB;
+  --color-light-surface-variant: #DAE5DE;
+  --color-light-on-surface-variant: #3F4944;
+  --color-light-outline: #6F7973;
+  --color-light-outline-variant: #BEC9C2;
+
+  /* Border Radius */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Spacing */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 20px;
+
+  /* Typography — Offline Fontsource */
+  --font-display: "Fragment Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-headline: "Fredoka", "Noto Sans", system-ui, sans-serif;
+  --font-title: "Noto Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "Noto Sans", system-ui, -apple-system, sans-serif;
+  --font-label: "Fragment Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Type Scale */
+  --text-display-xl: 88px;
+  --text-display-xl--line-height: 96px;
+  --text-display-xl--letter-spacing: -2px;
+  --text-display-xl--font-weight: 700;
+
+  --text-display-xl-mobile: 48px;
+  --text-display-xl-mobile--line-height: 54px;
+  --text-display-xl-mobile--letter-spacing: -1px;
+  --text-display-xl-mobile--font-weight: 700;
+
+  --text-display-lg: 44px;
+  --text-display-lg--line-height: 50px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 600;
+
+  --text-display-lg-mobile: 30px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 600;
+
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 34px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 600;
+
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: 0px;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.25px;
+  --text-label-sm--font-weight: 500;
+
+  /* Transitions */
+  --duration-state-change: 120ms;
+  --duration-surface-enter: 240ms;
+  --duration-sticker-pop: 200ms;
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-sticker-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--color-cream);
+    color: var(--color-on-cream);
+  }
+
+  /* Subtle warm scrollbar for desktop */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #d2cbbd;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #b7afa0;
+  }
+}
