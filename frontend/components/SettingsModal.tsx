@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { RotateCcw, X } from 'lucide-react';
-import type { TimerSettings } from '../types/komodoro';
+import { RotateCcw, Volume2, X } from 'lucide-react';
+import type { AlarmSoundId, TimerSettings } from '../types/komodoro';
+import { ALARM_PRESETS, playSessionChime } from '../utils/sound';
 
 interface SettingsModalProps {
   settings: TimerSettings;
@@ -19,6 +20,8 @@ export function SettingsModal({
   const [shortBreakMinutes, setShortBreakMinutes] = useState(settings.shortBreakMinutes);
   const [longBreakMinutes, setLongBreakMinutes] = useState(settings.longBreakMinutes);
   const [dailyTargetSessions, setDailyTargetSessions] = useState(settings.dailyTargetSessions);
+  const [alarmSound, setAlarmSound] = useState<AlarmSoundId>(settings.alarmSound ?? 'chime');
+  const [alarmVolume, setAlarmVolume] = useState<number>(settings.alarmVolume ?? 0.8);
   const [alwaysOnTop, setAlwaysOnTop] = useState(settings.alwaysOnTop ?? true);
 
   function clamp(val: number, min: number, max: number): number {
@@ -33,6 +36,8 @@ export function SettingsModal({
       shortBreakMinutes: clamp(shortBreakMinutes, 1, 30),
       longBreakMinutes: clamp(longBreakMinutes, 5, 60),
       dailyTargetSessions: clamp(dailyTargetSessions, 1, 20),
+      alarmSound,
+      alarmVolume,
       alwaysOnTop,
     });
     onClose();
@@ -47,7 +52,7 @@ export function SettingsModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-xl bg-cream border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-xl"
+        className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-xl bg-cream border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-gutter-sm">
@@ -122,6 +127,70 @@ export function SettingsModal({
               value={longBreakMinutes}
               onChange={(e) => setLongBreakMinutes(Number(e.target.value))}
               className="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-label text-title-md tabular-nums focus:outline-none focus:ring-2 focus:ring-cobalt"
+            />
+          </label>
+        </div>
+
+        {/* Audio Alarm Picker */}
+        <div className="flex flex-col gap-2 rounded-lg border border-light-outline-variant bg-light-surface-container-low p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-label text-label-sm text-light-on-surface-variant">
+              AUDIO ALARM SAAT SELESAI
+            </span>
+            <button
+              type="button"
+              onClick={() => playSessionChime('focus-done', alarmSound, alarmVolume)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-butter text-on-butter font-body text-[11px] font-semibold hover:bg-tangerine hover:text-on-tangerine transition-colors cursor-pointer"
+            >
+              <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Tes Suara</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-1.5">
+            {ALARM_PRESETS.map((preset) => {
+              const selected = alarmSound === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => {
+                    setAlarmSound(preset.id);
+                    playSessionChime('focus-done', preset.id, alarmVolume);
+                  }}
+                  className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors cursor-pointer ${
+                    selected
+                      ? 'border-light-primary bg-mint/60 text-on-mint'
+                      : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-butter/60'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="font-title text-label-sm font-semibold truncate">{preset.label}</p>
+                    <p className="font-body text-[11px] opacity-80 truncate">{preset.description}</p>
+                  </div>
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                      selected ? 'bg-light-primary' : 'bg-light-outline-variant'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <label className="flex items-center justify-between gap-3 pt-1">
+            <span className="font-label text-label-sm text-light-on-surface-variant shrink-0">
+              VOLUME ({Math.round(alarmVolume * 100)}%)
+            </span>
+            <input
+              type="range"
+              min={20}
+              max={100}
+              step={5}
+              value={Math.round(alarmVolume * 100)}
+              onChange={(e) => setAlarmVolume(Number(e.target.value) / 100)}
+              className="w-full accent-light-primary cursor-pointer"
             />
           </label>
         </div>

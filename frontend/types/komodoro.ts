@@ -1,4 +1,5 @@
 export type TimerMode = 'focus' | 'short' | 'long';
+export type AlarmSoundId = 'chime' | 'bell' | 'digital' | 'radar' | 'lofi';
 
 export interface TaskItem {
   id: string;
@@ -21,6 +22,8 @@ export interface TimerSettings {
   longBreakMinutes: number;
   dailyTargetSessions: number;
   soundEnabled: boolean;
+  alarmSound?: AlarmSoundId;
+  alarmVolume?: number;
   alwaysOnTop?: boolean;
 }
 

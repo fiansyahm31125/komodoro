@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.7',
+    title: 'Pengaturan Suara Alarm & Volume Countdown',
+    date: '2026-12-08',
+    summary:
+      'Kini bisa memilih 5 nada alarm offline (Lonceng Hangat, Bel Zen Dojo, Digital Klasik, Alarm Radar, Nada Lo-Fi) lengkap dengan tes suara dan pengaturan volume saat countdown selesai.',
+    items: [
+      {
+        category: 'new',
+        text: 'Pilihan 5 preset audio alarm offline di Pengaturan Timer yang otomatis diputar ketika countdown fokus atau istirahat mencapai 00:00.',
+      },
+      {
+        category: 'new',
+        text: 'Tombol Tes Suara dan slider Volume Alarm (20%–100%) yang langsung tersimpan lokal.',
+      },
+    ],
+  },
+  {
     version: '0.1.6',
     title: 'Mode Melayang Always-On-Top & Proteksi Data Saat Update',
     date: '2026-12-08',

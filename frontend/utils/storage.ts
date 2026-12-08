@@ -67,6 +67,8 @@ export function createSeedState(): KomodoroState {
       longBreakMinutes: 15,
       dailyTargetSessions: 5,
       soundEnabled: true,
+      alarmSound: 'chime',
+      alarmVolume: 0.8,
       alwaysOnTop: true,
     },
   };

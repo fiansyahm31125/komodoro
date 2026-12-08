@@ -110,7 +110,11 @@ export default function App() {
     const currentState = stateRef.current;
 
     if (currentState.settings.soundEnabled) {
-      playSessionChime(currentMode === 'focus' ? 'focus-done' : 'break-done');
+      playSessionChime(
+        currentMode === 'focus' ? 'focus-done' : 'break-done',
+        currentState.settings.alarmSound ?? 'chime',
+        currentState.settings.alarmVolume ?? 0.8,
+      );
     }
 
     if (currentMode === 'focus') {

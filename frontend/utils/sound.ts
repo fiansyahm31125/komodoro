@@ -1,3 +1,19 @@
+import type { AlarmSoundId } from '../types/komodoro';
+
+export interface AlarmPreset {
+  id: AlarmSoundId;
+  label: string;
+  description: string;
+}
+
+export const ALARM_PRESETS: AlarmPreset[] = [
+  { id: 'chime', label: 'Lonceng Hangat', description: 'Akord marimba lembut naik' },
+  { id: 'bell', label: 'Bel Zen Dojo', description: 'Gema bel logam tenang' },
+  { id: 'digital', label: 'Digital Klasik', description: 'Beep-beep timer klasik' },
+  { id: 'radar', label: 'Alarm Radar', description: 'Pulsa tegas mudah terdengar' },
+  { id: 'lofi', label: 'Nada Lo-Fi', description: 'Akord hangat santai' },
+];
+
 let sharedAudioCtx: AudioContext | null = null;
 
 function getAudioContext(): AudioContext | null {
@@ -16,13 +32,99 @@ function getAudioContext(): AudioContext | null {
 }
 
 /**
- * Offline Web Audio API synthesized chime — zero external audio files or network required.
+ * Offline Web Audio API synthesized alarm — zero external audio files or network required.
  */
-export function playSessionChime(kind: 'focus-done' | 'break-done'): void {
+export function playSessionChime(
+  kind: 'focus-done' | 'break-done',
+  alarmSound: AlarmSoundId = 'chime',
+  volume = 0.8,
+): void {
   const ctx = getAudioContext();
   if (!ctx) return;
 
+  const vol = Math.max(0.1, Math.min(1, volume));
   const now = ctx.currentTime;
+
+  if (alarmSound === 'bell') {
+    const freqs = kind === 'focus-done' ? [440, 880, 1318.5] : [523.25, 1046.5];
+    freqs.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      const peak = (0.2 / (idx + 1)) * vol;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 1.4);
+    });
+    return;
+  }
+
+  if (alarmSound === 'digital') {
+    const beeps = kind === 'focus-done' ? [0, 0.14, 0.28, 0.56, 0.7] : [0, 0.16];
+    beeps.forEach((offset) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = now + offset;
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(kind === 'focus-done' ? 1046.5 : 880, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.09 * vol, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.1);
+    });
+    return;
+  }
+
+  if (alarmSound === 'radar') {
+    const pulses = kind === 'focus-done' ? [0, 0.22, 0.44, 0.66] : [0, 0.24];
+    pulses.forEach((offset, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = now + offset;
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(idx % 2 === 0 ? 740 : 987.77, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.11 * vol, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.17);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.19);
+    });
+    return;
+  }
+
+  if (alarmSound === 'lofi') {
+    const chord =
+      kind === 'focus-done'
+        ? [261.63, 329.63, 392.0, 493.88, 587.33] // Cmaj9 warm chord
+        : [293.66, 349.23, 440.0, 523.25]; // Dm7
+    chord.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = now + idx * 0.06;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.11 * vol, start + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.95);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 1.0);
+    });
+    return;
+  }
+
+  // Default: 'chime' (Lonceng Hangat)
   const notes =
     kind === 'focus-done'
       ? [523.25, 659.25, 783.99, 1046.5] // C5 -> E5 -> G5 -> C6 warm completion chord
@@ -38,7 +140,7 @@ export function playSessionChime(kind: 'focus-done' | 'break-done'): void {
     osc.frequency.setValueAtTime(freq, start);
 
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(0.16, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.18 * vol, start + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
     osc.connect(gain);
