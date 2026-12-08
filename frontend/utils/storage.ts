@@ -71,6 +71,13 @@ export function createSeedState(): KomodoroState {
       alarmVolume: 0.8,
       alwaysOnTop: true,
       appearance: { mode: 'light', style: 'komodoro' },
+      telegram: {
+        enabled: false,
+        botToken: '',
+        chatId: '',
+        notifyFocusDone: true,
+        notifyBreakDone: true,
+      },
     },
   };
 }

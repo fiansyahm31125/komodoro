@@ -20,6 +20,10 @@ import {
   saveKomodoroState,
 } from './utils/storage';
 import {
+  buildSessionTelegramMessage,
+  sendTelegramNotification,
+} from './utils/telegram';
+import {
   calculateEstimatedFinish,
   formatClock,
   formatCurrentTimeHHMM,
@@ -125,13 +129,15 @@ export default function App() {
       );
     }
 
+    const focusedTask =
+      currentState.tasks.find((t) => t.id === currentState.activeTaskId && !t.completed) ??
+      currentState.tasks.find((t) => !t.completed) ??
+      null;
+
+    const tg = currentState.settings.telegram;
+
     if (currentMode === 'focus') {
       const completedMins = currentState.settings.focusMinutes;
-      const focusedTask =
-        currentState.tasks.find((t) => t.id === currentState.activeTaskId && !t.completed) ??
-        currentState.tasks.find((t) => !t.completed) ??
-        null;
-
       const shortTitle = focusedTask
         ? focusedTask.title.length > 22
           ? `${focusedTask.title.slice(0, 22).trim()}…`
@@ -139,6 +145,18 @@ export default function App() {
         : 'Sesi Fokus';
 
       const nextSessionsCount = currentState.completedSessionsToday + 1;
+      const nextMode: TimerMode = nextSessionsCount % 4 === 0 ? 'long' : 'short';
+
+      if (tg?.enabled && tg.notifyFocusDone && tg.botToken.trim() && tg.chatId.trim()) {
+        const msg = buildSessionTelegramMessage({
+          finishedMode: 'focus',
+          nextMode,
+          taskTitle: focusedTask?.title ?? null,
+          completedSessionsToday: nextSessionsCount,
+          dailyTargetSessions: currentState.settings.dailyTargetSessions,
+        });
+        void sendTelegramNotification(tg, msg).catch(() => {});
+      }
 
       setState((prev) => ({
         ...prev,
@@ -163,10 +181,20 @@ export default function App() {
       }));
 
       // Every 4 focus sessions -> long break, otherwise short break
-      const nextMode: TimerMode = nextSessionsCount % 4 === 0 ? 'long' : 'short';
       setMode(nextMode);
       setRemainingSeconds(getModeDurationSeconds(nextMode, currentState.settings));
     } else {
+      if (tg?.enabled && tg.notifyBreakDone && tg.botToken.trim() && tg.chatId.trim()) {
+        const msg = buildSessionTelegramMessage({
+          finishedMode: currentMode,
+          nextMode: 'focus',
+          taskTitle: focusedTask?.title ?? null,
+          completedSessionsToday: currentState.completedSessionsToday,
+          dailyTargetSessions: currentState.settings.dailyTargetSessions,
+        });
+        void sendTelegramNotification(tg, msg).catch(() => {});
+      }
+
       setGameOpen(false);
       setMode('focus');
       setRemainingSeconds(getModeDurationSeconds('focus', currentState.settings));

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Moon, Palette, RotateCcw, Sun, Volume2, X } from 'lucide-react';
+import { Eye, EyeOff, Moon, Palette, RotateCcw, Send, Sun, Volume2, X } from 'lucide-react';
 import { COLOR_MODES, STYLES, resolveAppearance, type Appearance } from '../themes';
-import type { AlarmSoundId, TimerSettings } from '../types/komodoro';
+import type { AlarmSoundId, TelegramSettings, TimerSettings } from '../types/komodoro';
 import { ALARM_PRESETS, playSessionChime } from '../utils/sound';
+import { DEFAULT_TELEGRAM_SETTINGS, sendTelegramNotification } from '../utils/telegram';
 
 interface SettingsModalProps {
   settings: TimerSettings;
@@ -27,6 +28,16 @@ export function SettingsModal({
   const [appearance, setAppearance] = useState<Appearance>(() =>
     resolveAppearance(settings.appearance),
   );
+  const [telegram, setTelegram] = useState<TelegramSettings>(() => ({
+    ...DEFAULT_TELEGRAM_SETTINGS,
+    ...(settings.telegram ?? {}),
+  }));
+  const [showToken, setShowToken] = useState(false);
+  const [telegramTesting, setTelegramTesting] = useState(false);
+  const [telegramFeedback, setTelegramFeedback] = useState<{
+    kind: 'ok' | 'error';
+    text: string;
+  } | null>(null);
 
   // Live preview appearance while browsing themes; revert on cancel
   useEffect(() => {
@@ -55,8 +66,29 @@ export function SettingsModal({
       alarmVolume,
       alwaysOnTop,
       appearance,
+      telegram: {
+        ...telegram,
+        botToken: telegram.botToken.trim(),
+        chatId: telegram.chatId.trim(),
+      },
     });
     onClose();
+  }
+
+  async function handleTestTelegram() {
+    setTelegramTesting(true);
+    setTelegramFeedback(null);
+    try {
+      await sendTelegramNotification(
+        telegram,
+        '🐊 Halo dari Komodoro! Notifikasi Bot Telegram berhasil terhubung — kamu akan diingatkan saat fokus & istirahat selesai.',
+      );
+      setTelegramFeedback({ kind: 'ok', text: 'Pesan tes terkirim ke Telegram!' });
+    } catch (error) {
+      setTelegramFeedback({ kind: 'error', text: String(error) });
+    } finally {
+      setTelegramTesting(false);
+    }
   }
 
   return (
@@ -284,6 +316,121 @@ export function SettingsModal({
               className="w-full accent-light-primary cursor-pointer"
             />
           </label>
+        </div>
+
+        {/* Telegram Bot Reminder Settings */}
+        <div className="flex flex-col gap-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-low p-3">
+          <label className="flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <div className="flex flex-col">
+              <span className="inline-flex items-center gap-1.5 font-title text-body-md font-semibold text-light-on-surface">
+                <Send className="w-3.5 h-3.5 text-light-primary" aria-hidden="true" />
+                <span>Pengingat Bot Telegram</span>
+              </span>
+              <span className="font-body text-[11px] text-light-on-surface-variant">
+                Kirim pengingat ke HP saat istirahat habis atau fokus selesai
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={telegram.enabled}
+              onChange={(e) =>
+                setTelegram((prev) => ({ ...prev, enabled: e.target.checked }))
+              }
+              className="h-4 w-4 accent-light-primary cursor-pointer shrink-0"
+            />
+          </label>
+
+          {telegram.enabled && (
+            <div className="flex flex-col gap-2 pt-1 border-t border-light-outline-variant/70">
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-[11px] text-light-on-surface-variant">
+                  BOT TOKEN (@BotFather)
+                </span>
+                <div className="relative flex items-center">
+                  <input
+                    type={showToken ? 'text' : 'password'}
+                    value={telegram.botToken}
+                    onChange={(e) =>
+                      setTelegram((prev) => ({ ...prev, botToken: e.target.value }))
+                    }
+                    placeholder="123456789:ABCdefGHIjklMNO..."
+                    className="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant pl-3 pr-9 py-1.5 font-label text-label-sm focus:outline-none focus:ring-2 focus:ring-cobalt"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowToken((prev) => !prev)}
+                    aria-label={showToken ? 'Sembunyikan token' : 'Tampilkan token'}
+                    className="absolute right-2 text-light-on-surface-variant hover:text-light-on-surface cursor-pointer"
+                  >
+                    {showToken ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-[11px] text-light-on-surface-variant">
+                  CHAT ID (cek lewat @userinfobot)
+                </span>
+                <input
+                  type="text"
+                  value={telegram.chatId}
+                  onChange={(e) =>
+                    setTelegram((prev) => ({ ...prev, chatId: e.target.value }))
+                  }
+                  placeholder="Contoh: 987654321"
+                  className="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-label text-label-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-cobalt"
+                />
+              </label>
+
+              <div className="flex flex-col gap-1.5 pt-0.5">
+                <label className="flex items-center gap-2 font-body text-[12px] text-light-on-surface cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={telegram.notifyBreakDone}
+                    onChange={(e) =>
+                      setTelegram((prev) => ({ ...prev, notifyBreakDone: e.target.checked }))
+                    }
+                    className="h-3.5 w-3.5 accent-light-primary cursor-pointer"
+                  />
+                  <span>Ingatkan saat Istirahat habis (taruh HP)</span>
+                </label>
+                <label className="flex items-center gap-2 font-body text-[12px] text-light-on-surface cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={telegram.notifyFocusDone}
+                    onChange={(e) =>
+                      setTelegram((prev) => ({ ...prev, notifyFocusDone: e.target.checked }))
+                    }
+                    className="h-3.5 w-3.5 accent-light-primary cursor-pointer"
+                  />
+                  <span>Ingatkan saat sesi Fokus selesai</span>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={telegramTesting || !telegram.botToken.trim() || !telegram.chatId.trim()}
+                  onClick={() => void handleTestTelegram()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-butter text-on-butter font-body text-label-sm font-semibold hover:bg-tangerine hover:text-on-tangerine transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{telegramTesting ? 'Mengirim…' : 'Tes Kirim'}</span>
+                </button>
+                {telegramFeedback && (
+                  <span
+                    className={`font-body text-[11px] truncate ${
+                      telegramFeedback.kind === 'ok'
+                        ? 'text-light-primary font-semibold'
+                        : 'text-light-error'
+                    }`}
+                  >
+                    {telegramFeedback.text}
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         <label className="flex items-center justify-between gap-gutter-sm rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2.5 cursor-pointer">

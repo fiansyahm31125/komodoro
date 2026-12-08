@@ -185,6 +185,46 @@ fn backup_before_update(app: AppHandle, state: Value) -> Result<(), String> {
 }
 
 #[tauri::command]
+async fn send_telegram_message(
+    bot_token: String,
+    chat_id: String,
+    text: String,
+) -> Result<(), String> {
+    let token = bot_token.trim();
+    let chat = chat_id.trim();
+    if token.is_empty() || chat.is_empty() {
+        return Err("Bot Token dan Chat ID wajib diisi.".to_owned());
+    }
+
+    let client = reqwest::Client::builder()
+        .user_agent("Komodoro-Desktop")
+        .timeout(Duration::from_secs(10))
+        .build()
+        .map_err(|error| format!("Gagal membuat HTTP client: {error}"))?;
+
+    let url = format!("https://api.telegram.org/bot{token}/sendMessage");
+    let response = client
+        .post(&url)
+        .json(&json!({
+            "chat_id": chat,
+            "text": text,
+        }))
+        .send()
+        .await
+        .map_err(|_| "Tidak dapat menghubungi Telegram (periksa koneksi internet).".to_owned())?;
+
+    if !response.status().is_success() {
+        let body: Value = response.json().await.unwrap_or_default();
+        let desc = body["description"]
+            .as_str()
+            .unwrap_or("Bot Token atau Chat ID tidak valid.");
+        return Err(format!("Telegram menolak pesan: {desc}"));
+    }
+
+    Ok(())
+}
+
+#[tauri::command]
 async fn fetch_release_notes() -> Result<Value, String> {
     let client = reqwest::Client::builder()
         .user_agent("Komodoro-Desktop-Updater")
@@ -303,6 +343,7 @@ fn main() {
             load_state,
             save_state,
             backup_before_update,
+            send_telegram_message,
             fetch_release_notes,
             reset_window_size
         ])

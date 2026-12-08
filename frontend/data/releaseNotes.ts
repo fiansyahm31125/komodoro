@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.9',
+    title: 'Notifikasi Pengingat Bot Telegram',
+    date: '2026-12-08',
+    summary:
+      'Kini Komodoro bisa mengirim pesan pengingat otomatis ke Telegram HP saat waktu istirahat habis atau sesi fokus selesai.',
+    items: [
+      {
+        category: 'new',
+        text: 'Pengaturan Bot Telegram di Pengaturan Timer (Bot Token, Chat ID, tombol Tes Kirim, serta opsi aktifkan pengingat saat istirahat habis dan saat fokus selesai).',
+      },
+      {
+        category: 'improved',
+        text: 'Pengiriman pesan berjalan via backend Rust secara asinkron tanpa mengganggu timer dan tetap aman saat sedang offline.',
+      },
+    ],
+  },
+  {
     version: '0.1.8',
     title: 'Pengaturan Tampilan & Tema (Light/Dark + 12 Style)',
     date: '2026-12-08',

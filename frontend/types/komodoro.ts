@@ -18,6 +18,14 @@ export interface SessionLogItem {
   minutes: number;
 }
 
+export interface TelegramSettings {
+  enabled: boolean;
+  botToken: string;
+  chatId: string;
+  notifyFocusDone: boolean;
+  notifyBreakDone: boolean;
+}
+
 export interface TimerSettings {
   focusMinutes: number;
   shortBreakMinutes: number;
@@ -28,6 +36,7 @@ export interface TimerSettings {
   alarmVolume?: number;
   alwaysOnTop?: boolean;
   appearance?: Appearance;
+  telegram?: TelegramSettings;
 }
 
 export interface KomodoroState {
