@@ -1,0 +1,143 @@
+export interface ReleaseNoteItem {
+  category: 'new' | 'improved' | 'fixed';
+  text: string;
+}
+
+export interface ReleaseNoteEntry {
+  version: string;
+  title: string;
+  date?: string;
+  summary: string;
+  url?: string;
+  items: ReleaseNoteItem[];
+}
+
+export const RELEASE_NOTES: ReleaseNoteEntry[] = [
+  {
+    version: '0.1.0',
+    title: 'Rilis Perdana Komodoro Offline',
+    date: '2026-12-08',
+    summary:
+      'Ruang fokus Pomodoro desktop 100% offline dengan antrean tugas interaktif, statistik harian bento, dan auto-updater.',
+    items: [
+      {
+        category: 'new',
+        text: 'Timer Pomodoro drift-free (Fokus, Istirahat Pendek, Istirahat Panjang) dengan shortcut Spasi & R serta chime Web Audio offline.',
+      },
+      {
+        category: 'new',
+        text: 'Antrean Tugas interaktif dengan target sesi per tugas, penguncian tugas aktif, dan kalkulasi otomatis Estimasi Selesai.',
+      },
+      {
+        category: 'new',
+        text: 'Statistik harian (Sesi Hari Ini, Total Fokus, Runtutan) dan Log Sesi Terakhir yang tersimpan lokal secara atomik di perangkat.',
+      },
+      {
+        category: 'new',
+        text: 'Auto-updater desktop di pojok kanan bawah dengan pratinjau catatan rilis dan pembaruan satu klik.',
+      },
+    ],
+  },
+];
+
+export interface GitHubReleasePayload {
+  tag?: string;
+  name?: string;
+  body?: string;
+  publishedAt?: string;
+  url?: string;
+}
+
+export function normalizeVersion(tagOrVersion: string): string {
+  return tagOrVersion.trim().replace(/^v/i, '');
+}
+
+export function parseGitHubRelease(rel: GitHubReleasePayload): ReleaseNoteEntry | null {
+  const version = normalizeVersion(rel.tag ?? '');
+  if (!version) return null;
+  const embedded = RELEASE_NOTES.find((entry) => entry.version === version);
+  const rawBody = (rel.body ?? '').trim();
+  const parsedItems: ReleaseNoteItem[] = [];
+
+  if (rawBody) {
+    let currentCategory: ReleaseNoteItem['category'] = 'new';
+    for (const rawLine of rawBody.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      if (/^#{1,4}\s*(fix|bug|perbaik)/i.test(line)) {
+        currentCategory = 'fixed';
+        continue;
+      }
+      if (/^#{1,4}\s*(improv|change|update|enhance|peningkat)/i.test(line)) {
+        currentCategory = 'improved';
+        continue;
+      }
+      if (/^#{1,4}\s*(new|feat|what|baru)/i.test(line)) {
+        currentCategory = 'new';
+        continue;
+      }
+      const bullet = line.match(/^[-*•]\s+(.+)$/);
+      if (bullet) {
+        parsedItems.push({
+          category: currentCategory,
+          text: bullet[1].replace(/\*\*/g, '').trim(),
+        });
+      }
+    }
+  }
+
+  if (parsedItems.length > 0) {
+    return {
+      version,
+      title: (rel.name ?? '').replace(/^Komodoro\s*/i, '').trim() || `Rilis v${version}`,
+      date: rel.publishedAt ? rel.publishedAt.slice(0, 10) : embedded?.date,
+      summary: embedded?.summary ?? parsedItems[0].text,
+      url: rel.url || embedded?.url,
+      items: parsedItems,
+    };
+  }
+
+  if (embedded) {
+    return {
+      ...embedded,
+      date: rel.publishedAt ? rel.publishedAt.slice(0, 10) : embedded.date,
+      url: rel.url || embedded.url,
+    };
+  }
+
+  return rawBody
+    ? {
+        version,
+        title: (rel.name ?? '').trim() || `Rilis v${version}`,
+        date: rel.publishedAt ? rel.publishedAt.slice(0, 10) : undefined,
+        summary: rawBody.split(/\r?\n/)[0]?.slice(0, 140) || `Komodoro v${version}`,
+        url: rel.url,
+        items: [{ category: 'new', text: rawBody }],
+      }
+    : null;
+}
+
+export function mergeReleaseNotes(
+  remote: GitHubReleasePayload[],
+  currentVersion?: string,
+): ReleaseNoteEntry[] {
+  const byVersion = new Map<string, ReleaseNoteEntry>();
+  for (const entry of RELEASE_NOTES) {
+    byVersion.set(entry.version, entry);
+  }
+  for (const rel of remote) {
+    const parsed = parseGitHubRelease(rel);
+    if (parsed) {
+      const existing = byVersion.get(parsed.version);
+      if (!existing || parsed.items.length >= existing.items.length) {
+        byVersion.set(parsed.version, parsed);
+      }
+    }
+  }
+  const cleanCurrent = currentVersion ? normalizeVersion(currentVersion) : '';
+  return [...byVersion.values()].sort((a, b) => {
+    if (a.version === cleanCurrent && b.version !== cleanCurrent) return -1;
+    if (b.version === cleanCurrent && a.version !== cleanCurrent) return 1;
+    return b.version.localeCompare(a.version, undefined, { numeric: true });
+  });
+}

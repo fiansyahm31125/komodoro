@@ -7,6 +7,7 @@ import { KomodoLogo } from './components/KomodoLogo';
 import { SettingsModal } from './components/SettingsModal';
 import { TaskQueueRail } from './components/TaskQueueRail';
 import { TimerStage } from './components/TimerStage';
+import { UpdateNotice } from './components/UpdateNotice';
 import { WindowTitleControls } from './components/WindowTitleControls';
 import type { KomodoroState, TimerMode, TimerSettings } from './types/komodoro';
 import { playSessionChime } from './utils/sound';
@@ -313,7 +314,7 @@ export default function App() {
         </div>
       )}
 
-      <div className="w-full max-w-7xl mx-auto p-page-margin flex flex-col gap-gutter-md flex-1">
+      <div className="w-full max-w-7xl mx-auto p-page-margin pb-12 flex flex-col gap-gutter-md flex-1">
         {/* Top Header Strip */}
         <header className="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-sm py-gutter-xs">
           <div className="flex items-center gap-gutter-md">
@@ -423,6 +424,8 @@ export default function App() {
           onClose={() => setSettingsOpen(false)}
         />
       )}
+
+      <UpdateNotice />
     </div>
   );
 }
