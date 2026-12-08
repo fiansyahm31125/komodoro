@@ -39,7 +39,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY2RjA5OTI0MEI0ODAwQTUKUldTbEFFZ0xKSm53WmoveE8xVHBOVEZvUlFLc2xIZWVpYXhjdjAwRTkwSkUzWWRwR25La0F5VFAK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ2MzgxM0E4RERENTYyNjAKUldSZ1l0WGRxQk00UmplbVZxUUFFOW9tNVE0VE5IQVBjTkFsWUI2ZEMrMTJOMGZDNnlBRW53RjAK",
       "endpoints": [
         "https://github.com/fiansyahm31125/komodoro/releases/latest/download/latest.json"
       ]
