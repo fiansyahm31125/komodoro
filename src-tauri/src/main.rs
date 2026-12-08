@@ -88,6 +88,12 @@ const COMPACT_WIDTH: f64 = 360.0;
 const COMPACT_HEIGHT: f64 = 560.0;
 const MIN_WIDTH: f64 = 320.0;
 const MIN_HEIGHT: f64 = 460.0;
+const MINI_WIDTH: f64 = 264.0;
+const MINI_HEIGHT: f64 = 96.0;
+const MINI_MIN_WIDTH: f64 = 240.0;
+const MINI_MIN_HEIGHT: f64 = 86.0;
+
+struct MiniModeState(AtomicBool);
 
 fn compute_proper_window_size(work_w: u32, work_h: u32, scale_factor: f64) -> (f64, f64) {
     let scale = if scale_factor > 0.1 { scale_factor } else { 1.0 };
@@ -145,6 +151,28 @@ fn apply_proper_window_bounds(win: &WebviewWindow, bounds: &WindowBounds) -> (f6
         return (target_w, target_h, scale);
     }
     (COMPACT_WIDTH, COMPACT_HEIGHT, 1.0)
+}
+
+#[tauri::command]
+fn set_mini_mode(app: AppHandle, mini: bool) -> Result<(), String> {
+    if let Some(flag) = app.try_state::<MiniModeState>() {
+        flag.0.store(mini, Ordering::SeqCst);
+    }
+    if let Some(win) = app.get_webview_window("main") {
+        if mini {
+            if win.is_maximized().unwrap_or(false) {
+                let _ = win.unmaximize();
+            }
+            let _ = win.set_min_size(Some(LogicalSize::new(MINI_MIN_WIDTH, MINI_MIN_HEIGHT)));
+            let _ = win.set_size(LogicalSize::new(MINI_WIDTH, MINI_HEIGHT));
+        } else {
+            let _ = win.set_min_size(Some(LogicalSize::new(MIN_WIDTH, MIN_HEIGHT)));
+            let bounds_file = window_bounds_path(&app)?;
+            let saved = load_window_bounds(&bounds_file);
+            apply_proper_window_bounds(&win, &saved);
+        }
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -271,6 +299,7 @@ async fn fetch_release_notes() -> Result<Value, String> {
 
 fn main() {
     tauri::Builder::default()
+        .manage(MiniModeState(AtomicBool::new(false)))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .setup(|app| {
@@ -285,10 +314,17 @@ fn main() {
                     Arc::new(AtomicBool::new(main_win.is_maximized().unwrap_or(false)));
                 let win_ref = main_win.clone();
                 let bounds_file_ev = bounds_file.clone();
+                let app_handle_ev = app.handle().clone();
 
                 main_win.on_window_event(move |event| {
                     if let WindowEvent::Resized(phys) = event {
                         if phys.width == 0 || phys.height == 0 {
+                            return;
+                        }
+                        if app_handle_ev
+                            .try_state::<MiniModeState>()
+                            .is_some_and(|m| m.0.load(Ordering::SeqCst))
+                        {
                             return;
                         }
                         let is_max = win_ref.is_maximized().unwrap_or(false);
@@ -345,6 +381,7 @@ fn main() {
             backup_before_update,
             send_telegram_message,
             fetch_release_notes,
+            set_mini_mode,
             reset_window_size
         ])
         .run(tauri::generate_context!())

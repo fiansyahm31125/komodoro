@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { isTauri } from '@tauri-apps/api/core';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { Pin, PinOff, SlidersHorizontal, Swords, Volume2, VolumeX, Zap } from 'lucide-react';
+import { Minimize2, Pin, PinOff, SlidersHorizontal, Swords, Volume2, VolumeX, Zap } from 'lucide-react';
 import { DailyStatsBento } from './components/DailyStatsBento';
 import { FruitNinjaGame } from './components/FruitNinjaGame';
 import { KomodoLogo } from './components/KomodoLogo';
+import { MiniPlayerView } from './components/MiniPlayerView';
 import { SettingsModal } from './components/SettingsModal';
 import { TaskQueueRail } from './components/TaskQueueRail';
 import { TimerStage } from './components/TimerStage';
@@ -39,6 +40,7 @@ export default function App() {
   const [isRunning, setIsRunning] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
+  const [miniMode, setMiniMode] = useState(false);
 
   const deadlineRef = useRef<number | null>(null);
   const stateRef = useRef(state);
@@ -262,7 +264,21 @@ export default function App() {
     handleSwitchMode(nextMode);
   }, [handleSwitchMode]);
 
-  // Global keyboard shortcuts: Space (Start/Pause), R (Reset)
+  const handleToggleMiniMode = useCallback(() => {
+    setMiniMode((prev) => {
+      const next = !prev;
+      if (next) {
+        setSettingsOpen(false);
+        setGameOpen(false);
+      }
+      if (desktop) {
+        void invoke('set_mini_mode', { mini: next }).catch(() => {});
+      }
+      return next;
+    });
+  }, [desktop]);
+
+  // Global keyboard shortcuts: Space (Start/Pause), R (Reset), M (Mini Mode)
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
@@ -279,12 +295,15 @@ export default function App() {
       } else if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
         handleReset();
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        handleToggleMiniMode();
       }
     }
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleToggleRun, handleReset, settingsOpen, gameOpen]);
+  }, [handleToggleRun, handleReset, handleToggleMiniMode, settingsOpen, gameOpen]);
 
   function handleSelectTask(id: string) {
     setState((prev) => ({ ...prev, activeTaskId: id }));
@@ -384,6 +403,24 @@ export default function App() {
     [state.tasks, remainingSeconds, mode, state.settings],
   );
 
+  if (miniMode) {
+    return (
+      <MiniPlayerView
+        mode={mode}
+        remainingSeconds={remainingSeconds}
+        totalSeconds={totalSeconds}
+        isRunning={isRunning}
+        activeTaskTitle={activeTask?.title ?? null}
+        alwaysOnTop={state.settings.alwaysOnTop ?? true}
+        onToggleRun={handleToggleRun}
+        onReset={handleReset}
+        onSkip={handleSkip}
+        onToggleAlwaysOnTop={handleToggleAlwaysOnTop}
+        onExitMini={handleToggleMiniMode}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-cream text-on-cream">
       {/* Desktop frameless drag strip (only when running inside Tauri) */}
@@ -399,6 +436,17 @@ export default function App() {
             komodoro · offline
           </span>
           <div data-tauri-drag-region className="flex-1 self-stretch" />
+          <button
+            id="mini-mode-btn"
+            type="button"
+            onClick={handleToggleMiniMode}
+            aria-label="Masuk ke mode mini MP3 player"
+            title="Mode Mini ala MP3 Player (M)"
+            className="inline-flex items-center gap-1 h-6 px-2 mr-1 rounded-full bg-light-surface-container text-light-on-surface-variant hover:bg-butter hover:text-on-butter font-label text-[10px] transition-colors duration-state-change cursor-pointer"
+          >
+            <Minimize2 className="w-3 h-3" aria-hidden="true" />
+            <span>MINI</span>
+          </button>
           <button
             id="pin-top-btn"
             type="button"

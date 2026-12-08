@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.10',
+    title: 'Mode Mini ala MP3 Player (264×96)',
+    date: '2026-12-08',
+    summary:
+      'Kini Komodoro bisa diperkecil menjadi kotak melayang ringkas seukuran MP3 player dengan tombol Play/Pause, Reset, Skip, dan progress bar tipis.',
+    items: [
+      {
+        category: 'new',
+        text: 'Mode Mini (264×96 px) yang bisa diaktifkan lewat tombol MINI di bar atas atau shortcut keyboard M, lengkap dengan kontrol transport ala MP3 player dan area drag bebas.',
+      },
+      {
+        category: 'improved',
+        text: 'Keluar dari Mode Mini langsung mengembalikan jendela ke ukuran normal sebelumnya tanpa menimpa pengaturan ukuran jendela pengguna.',
+      },
+    ],
+  },
+  {
     version: '0.1.9',
     title: 'Notifikasi Pengingat Bot Telegram',
     date: '2026-12-08',
