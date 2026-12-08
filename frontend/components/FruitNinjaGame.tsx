@@ -1002,9 +1002,6 @@ export function FruitNinjaGame({
               <h3 className="font-headline text-headline-lg text-butter drop-shadow">
                 FRUIT NINJA
               </h3>
-              <p className="max-w-xs font-body text-label-sm text-white/90">
-                Gesek mouse atau layar untuk memotong buah saat jeda istirahat. Hindari bom &amp; jangan biarkan 3 buah jatuh!
-              </p>
               <button
                 id="fruit-ninja-start-btn"
                 type="button"

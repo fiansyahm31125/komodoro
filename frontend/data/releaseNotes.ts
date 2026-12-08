@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.5',
+    title: 'Fruit Ninja Khusus Rehat 5 Menit & Tampilan Lebih Bersih',
+    date: '2026-12-08',
+    summary:
+      'Ikon Fruit Ninja kini hanya muncul saat mode Istirahat Pendek 5m aktif dan layar awal game lebih ringkas tanpa teks keterangan.',
+    items: [
+      {
+        category: 'improved',
+        text: 'Ikon mini-game Fruit Ninja hanya tampil saat mode Istirahat Pendek 5 menit diaktifkan, dan otomatis menutup saat kembali ke sesi Fokus.',
+      },
+      {
+        category: 'improved',
+        text: 'Tampilan awal Fruit Ninja kini lebih bersih tanpa teks keterangan panjang.',
+      },
+    ],
+  },
+  {
     version: '0.1.4',
     title: 'Mini-Game Komodoro Fruit Ninja Offline',
     date: '2026-12-08',
