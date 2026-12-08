@@ -314,7 +314,7 @@ export default function App() {
         </div>
       )}
 
-      <div className="w-full max-w-7xl mx-auto p-page-margin pb-12 flex flex-col gap-gutter-md flex-1">
+      <div className="w-full max-w-7xl mx-auto p-page-margin pb-4 flex flex-col gap-gutter-md flex-1">
         {/* Top Header Strip */}
         <header className="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-sm py-gutter-xs">
           <div className="flex items-center gap-gutter-md">
@@ -414,6 +414,8 @@ export default function App() {
             />
           </div>
         </main>
+
+        <UpdateNotice />
       </div>
 
       {settingsOpen && (
@@ -424,8 +426,6 @@ export default function App() {
           onClose={() => setSettingsOpen(false)}
         />
       )}
-
-      <UpdateNotice />
     </div>
   );
 }

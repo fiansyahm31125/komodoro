@@ -167,7 +167,7 @@ export function UpdateStatusButton({ updater }: { updater: AppUpdateState }) {
           : `Komodoro v${updater.version || '…'} · Klik untuk cek pembaruan & catatan rilis`
       }
       aria-label="Cek pembaruan dan catatan rilis"
-      className={`fixed bottom-3 right-4 z-[60] inline-flex items-center gap-1.5 h-7 whitespace-nowrap rounded-full border px-3 font-label text-label-sm shadow-sm transition-colors duration-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${
+      className={`inline-flex items-center gap-1.5 h-7 whitespace-nowrap rounded-full border px-3 font-label text-label-sm shadow-sm transition-colors duration-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${
         hasAvail
           ? 'border-tangerine bg-tangerine text-on-tangerine hover:opacity-95'
           : 'border-light-outline-variant bg-light-surface-container-lowest/95 text-light-on-surface-variant hover:bg-mint hover:text-on-mint hover:border-mint'
@@ -210,7 +210,6 @@ function WhatsNewModal({
   loadingRemote: boolean;
   onRefreshNotes: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const preferredVersion = normalizeVersion(
     updater.update?.version ?? updater.webLatest?.version ?? updater.version ?? notes[0]?.version ?? '',
@@ -222,54 +221,31 @@ function WhatsNewModal({
   }, [preferredVersion]);
 
   useEffect(() => {
-    const el = dialog.current;
-    if (!el) return;
-    el.showModal();
     closeBtn.current?.focus();
-
-    let pressedOutside = false;
-    const isOutside = (event: PointerEvent) => {
-      const rect = el.getBoundingClientRect();
-      return (
-        event.clientX < rect.left ||
-        event.clientX > rect.right ||
-        event.clientY < rect.top ||
-        event.clientY > rect.bottom
-      );
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      pressedOutside = isOutside(event);
-    };
-    const onPointerUp = (event: PointerEvent) => {
-      if (pressedOutside && isOutside(event)) {
-        el.close();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        updater.setWhatsNewOpen(false);
       }
-      pressedOutside = false;
     };
-
-    if (!('closedBy' in HTMLDialogElement.prototype)) {
-      el.addEventListener('pointerdown', onPointerDown);
-      el.addEventListener('pointerup', onPointerUp);
-    }
-    return () => {
-      el.removeEventListener('pointerdown', onPointerDown);
-      el.removeEventListener('pointerup', onPointerUp);
-      if (el.open) el.close();
-    };
-  }, []);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [updater]);
 
   const activeEntry =
     notes.find((entry) => entry.version === selectedVersion) ?? notes[0] ?? RELEASE_NOTES[0];
 
   return (
-    <dialog
-      ref={dialog}
-      {...({ closedby: 'any' } as Record<string, string>)}
+    <div
+      role="dialog"
+      aria-modal="true"
       aria-labelledby="whats-new-title"
-      onClose={() => updater.setWhatsNewOpen(false)}
-      className="m-auto max-h-[85dvh] w-[min(94vw,560px)] overflow-hidden rounded-xl border border-light-outline-variant bg-cream p-0 text-on-cream shadow-2xl backdrop:bg-on-cream/45"
+      onClick={() => updater.setWhatsNewOpen(false)}
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-on-cream/45 backdrop-blur-[2px] p-gutter-md"
     >
-      <div className="flex max-h-[85dvh] flex-col">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[85dvh] w-[min(94vw,560px)] flex-col overflow-hidden rounded-xl border border-light-outline-variant bg-cream text-on-cream shadow-2xl"
+      >
         <header className="flex items-start justify-between gap-3 border-b border-light-outline-variant bg-light-surface-container-low px-5 py-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -419,7 +395,7 @@ function WhatsNewModal({
           </div>
         </footer>
       </div>
-    </dialog>
+    </div>
   );
 }
 
@@ -567,7 +543,9 @@ export function UpdateNotice() {
   const updater = useAppUpdate();
   return (
     <>
-      <UpdateStatusButton updater={updater} />
+      <footer className="flex items-center justify-end pt-1">
+        <UpdateStatusButton updater={updater} />
+      </footer>
       <UpdateDialog updater={updater} />
     </>
   );
