@@ -1,54 +1,64 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
-import type { KomodoroState } from '../types/komodoro';
+import type { KomodoroState, TaskItem } from '../types/komodoro';
 import { getIndonesianDayName, getLocalDateKey } from './time';
 
 const LOCAL_STORAGE_KEY = 'komodoro_offline_state_v1';
 
+const LEGACY_COLLEGE_TASK_TITLES = new Set([
+  'Tinjau literatur Bab 2',
+  'Rangkum catatan kuliah',
+  'Latihan soal struktur data',
+  'Rapikan daftar pustaka',
+]);
+
+const LEGACY_COLLEGE_LOG_IDS = new Set(['log-1', 'log-2', 'log-3']);
+
+function createProgrammerTasks(): TaskItem[] {
+  return [
+    {
+      id: 'task-1',
+      title: 'Implementasi fitur & refactor kode',
+      completedSessions: 0,
+      targetSessions: 4,
+      completed: false,
+    },
+    {
+      id: 'task-2',
+      title: 'Review pull request & unit test',
+      completedSessions: 0,
+      targetSessions: 2,
+      completed: false,
+    },
+    {
+      id: 'task-3',
+      title: 'Perbaiki bug & optimasi performa',
+      completedSessions: 0,
+      targetSessions: 3,
+      completed: false,
+    },
+    {
+      id: 'task-4',
+      title: 'Rapikan lint & type check',
+      completedSessions: 0,
+      targetSessions: 1,
+      completed: false,
+    },
+  ];
+}
+
 export function createSeedState(): KomodoroState {
-  const today = getLocalDateKey();
+  const now = new Date();
+  const today = getLocalDateKey(now);
   return {
-    tasks: [
-      {
-        id: 'task-1',
-        title: 'Tinjau literatur Bab 2',
-        completedSessions: 2,
-        targetSessions: 4,
-        completed: false,
-      },
-      {
-        id: 'task-2',
-        title: 'Rangkum catatan kuliah',
-        completedSessions: 1,
-        targetSessions: 2,
-        completed: false,
-      },
-      {
-        id: 'task-3',
-        title: 'Latihan soal struktur data',
-        completedSessions: 0,
-        targetSessions: 3,
-        completed: false,
-      },
-      {
-        id: 'task-4',
-        title: 'Rapikan daftar pustaka',
-        completedSessions: 2,
-        targetSessions: 2,
-        completed: true,
-      },
-    ],
+    tasks: createProgrammerTasks(),
     activeTaskId: 'task-1',
-    completedSessionsToday: 3,
-    totalMinutesToday: 75,
-    yesterdayMinutes: 50,
-    streakDays: 4,
-    streakStartDayLabel: 'Senin',
+    completedSessionsToday: 0,
+    totalMinutesToday: 0,
+    yesterdayMinutes: 0,
+    streakDays: 1,
+    streakStartDayLabel: getIndonesianDayName(now),
     lastActiveDate: today,
-    sessionLogs: [
-      { id: 'log-1', time: '13:00', taskTitle: 'Tinjau literatur', minutes: 25 },
-      { id: 'log-2', time: '14:00', taskTitle: 'Tinjau literatur', minutes: 25 },
-      { id: 'log-3', time: '15:10', taskTitle: 'Rangkum kuliah', minutes: 25 },
-    ],
+    sessionLogs: [],
     settings: {
       focusMinutes: 25,
       shortBreakMinutes: 5,
@@ -71,6 +81,27 @@ function normalizeForToday(raw: Partial<KomodoroState>): KomodoroState {
     tasks: Array.isArray(raw.tasks) ? raw.tasks : seed.tasks,
     sessionLogs: Array.isArray(raw.sessionLogs) ? raw.sessionLogs : seed.sessionLogs,
   };
+
+  // Migrate legacy college seed logs/tasks from v0.1.0–v0.1.2 automatically
+  const hadLegacyLogs = merged.sessionLogs.some((log) => LEGACY_COLLEGE_LOG_IDS.has(log.id));
+  if (hadLegacyLogs) {
+    merged.sessionLogs = merged.sessionLogs.filter((log) => !LEGACY_COLLEGE_LOG_IDS.has(log.id));
+    if (merged.sessionLogs.length === 0 && merged.completedSessionsToday === 3 && merged.totalMinutesToday === 75) {
+      merged.completedSessionsToday = 0;
+      merged.totalMinutesToday = 0;
+      merged.yesterdayMinutes = 0;
+      merged.streakDays = 1;
+      merged.streakStartDayLabel = getIndonesianDayName(new Date());
+    }
+  }
+
+  const allLegacyTasks =
+    merged.tasks.length > 0 &&
+    merged.tasks.every((task) => LEGACY_COLLEGE_TASK_TITLES.has(task.title));
+  if (allLegacyTasks) {
+    merged.tasks = createProgrammerTasks();
+    merged.activeTaskId = 'task-1';
+  }
 
   const today = getLocalDateKey();
   if (merged.lastActiveDate && merged.lastActiveDate !== today) {

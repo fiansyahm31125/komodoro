@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.3',
+    title: 'Tema Programmer & Log Sesi Bersih',
+    date: '2026-12-08',
+    summary:
+      'Menghapus log sesi dummy bawaan dan mengganti contoh antrean tugas dengan tema workflow programmer.',
+    items: [
+      {
+        category: 'improved',
+        text: 'Log Sesi Terakhir kini dimulai dalam keadaan bersih dan hanya mencatat sesi fokus nyata yang kamu selesaikan.',
+      },
+      {
+        category: 'improved',
+        text: 'Contoh antrean tugas bawaan diganti ke tema programmer (implementasi & refactor, review PR & unit test, bug fix & optimasi, lint & type check).',
+      },
+    ],
+  },
+  {
     version: '0.1.2',
     title: 'Mode Ringkas Seukuran Kalkulator (360×560)',
     date: '2026-12-08',
