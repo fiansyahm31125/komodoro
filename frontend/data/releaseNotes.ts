@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.1',
+    title: 'Ukuran Jendela Proper & Auto-Fit Monitor',
+    date: '2026-12-08',
+    summary:
+      'Ukuran jendela kini otomatis menyesuaikan work area monitor saat dibuka maupun saat keluar dari mode maximize (restore).',
+    items: [
+      {
+        category: 'fixed',
+        text: 'Perbaikan ukuran jendela saat restore/unmaximize agar kembali ke ukuran proper dan terpusat di layar (tidak kebesaran).',
+      },
+      {
+        category: 'improved',
+        text: 'Ukuran jendela otomatis menyesuaikan resolusi dan skala DPI monitor (auto-fit) serta menyimpan ukuran kustom pengguna secara lokal.',
+      },
+    ],
+  },
+  {
     version: '0.1.0',
     title: 'Rilis Perdana Komodoro Offline',
     date: '2026-12-08',
