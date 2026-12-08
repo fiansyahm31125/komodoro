@@ -19,6 +19,7 @@ export function SettingsModal({
   const [shortBreakMinutes, setShortBreakMinutes] = useState(settings.shortBreakMinutes);
   const [longBreakMinutes, setLongBreakMinutes] = useState(settings.longBreakMinutes);
   const [dailyTargetSessions, setDailyTargetSessions] = useState(settings.dailyTargetSessions);
+  const [alwaysOnTop, setAlwaysOnTop] = useState(settings.alwaysOnTop ?? true);
 
   function clamp(val: number, min: number, max: number): number {
     if (Number.isNaN(val)) return min;
@@ -32,6 +33,7 @@ export function SettingsModal({
       shortBreakMinutes: clamp(shortBreakMinutes, 1, 30),
       longBreakMinutes: clamp(longBreakMinutes, 5, 60),
       dailyTargetSessions: clamp(dailyTargetSessions, 1, 20),
+      alwaysOnTop,
     });
     onClose();
   }
@@ -123,6 +125,23 @@ export function SettingsModal({
             />
           </label>
         </div>
+
+        <label className="flex items-center justify-between gap-gutter-sm rounded-lg border border-light-outline-variant bg-light-surface-container-low px-3 py-2.5 cursor-pointer">
+          <div className="flex flex-col">
+            <span className="font-title text-body-md font-semibold text-light-on-surface">
+              Selalu Melayang di Atas
+            </span>
+            <span className="font-body text-label-sm text-light-on-surface-variant">
+              Jendela tetap di atas aplikasi lain (Always on Top)
+            </span>
+          </div>
+          <input
+            type="checkbox"
+            checked={alwaysOnTop}
+            onChange={(e) => setAlwaysOnTop(e.target.checked)}
+            className="h-4 w-4 accent-light-primary cursor-pointer"
+          />
+        </label>
 
         <div className="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
           <button

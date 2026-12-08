@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { SlidersHorizontal, Swords, Volume2, VolumeX, Zap } from 'lucide-react';
+import { Pin, PinOff, SlidersHorizontal, Swords, Volume2, VolumeX, Zap } from 'lucide-react';
 import { DailyStatsBento } from './components/DailyStatsBento';
 import { FruitNinjaGame } from './components/FruitNinjaGame';
 import { KomodoLogo } from './components/KomodoLogo';
@@ -12,7 +12,12 @@ import { UpdateNotice } from './components/UpdateNotice';
 import { WindowTitleControls } from './components/WindowTitleControls';
 import type { KomodoroState, TimerMode, TimerSettings } from './types/komodoro';
 import { playSessionChime } from './utils/sound';
-import { createSeedState, loadKomodoroState, saveKomodoroState } from './utils/storage';
+import {
+  createSeedState,
+  flushAndBackupBeforeUpdate,
+  loadKomodoroState,
+  saveKomodoroState,
+} from './utils/storage';
 import {
   calculateEstimatedFinish,
   formatClock,
@@ -57,6 +62,20 @@ export default function App() {
     void saveKomodoroState(state);
   }, [state, hydrated]);
 
+  // Safety flush when closing or restarting for an app update
+  useEffect(() => {
+    if (!hydrated) return;
+    const onBeforeUnload = () => {
+      void saveKomodoroState(stateRef.current);
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [hydrated]);
+
+  const handleBeforeUpdateInstall = useCallback(async () => {
+    await flushAndBackupBeforeUpdate(stateRef.current);
+  }, []);
+
   const totalSeconds = useMemo(
     () => getModeDurationSeconds(mode, state.settings),
     [mode, state.settings],
@@ -66,6 +85,13 @@ export default function App() {
     const found = state.tasks.find((t) => t.id === state.activeTaskId && !t.completed);
     return found ?? state.tasks.find((t) => !t.completed) ?? null;
   }, [state.tasks, state.activeTaskId]);
+
+  // Sync Tauri always-on-top floating state (enabled by default)
+  useEffect(() => {
+    if (!desktop || !hydrated) return;
+    const pinned = state.settings.alwaysOnTop ?? true;
+    void getCurrentWindow().setAlwaysOnTop(pinned).catch(() => {});
+  }, [desktop, hydrated, state.settings.alwaysOnTop]);
 
   // Update browser tab title & Tauri native window title
   useEffect(() => {
@@ -266,6 +292,16 @@ export default function App() {
     });
   }
 
+  function handleToggleAlwaysOnTop() {
+    setState((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        alwaysOnTop: !(prev.settings.alwaysOnTop ?? true),
+      },
+    }));
+  }
+
   function handleToggleSound() {
     setState((prev) => ({
       ...prev,
@@ -323,6 +359,34 @@ export default function App() {
             komodoro · offline
           </span>
           <div data-tauri-drag-region className="flex-1 self-stretch" />
+          <button
+            id="pin-top-btn"
+            type="button"
+            onClick={handleToggleAlwaysOnTop}
+            aria-pressed={state.settings.alwaysOnTop ?? true}
+            aria-label={
+              (state.settings.alwaysOnTop ?? true)
+                ? 'Matikan mode selalu di atas'
+                : 'Aktifkan mode selalu di atas'
+            }
+            title={
+              (state.settings.alwaysOnTop ?? true)
+                ? 'Melayang di atas aplikasi lain (aktif)'
+                : 'Melayang di atas aplikasi lain (nonaktif)'
+            }
+            className={`inline-flex items-center gap-1 h-6 px-2 mr-1.5 rounded-full font-label text-[10px] transition-colors duration-state-change cursor-pointer ${
+              (state.settings.alwaysOnTop ?? true)
+                ? 'bg-mint text-on-mint hover:bg-butter hover:text-on-butter'
+                : 'bg-light-surface-container text-light-on-surface-variant hover:bg-mint hover:text-on-mint'
+            }`}
+          >
+            {(state.settings.alwaysOnTop ?? true) ? (
+              <Pin className="w-3 h-3" aria-hidden="true" />
+            ) : (
+              <PinOff className="w-3 h-3" aria-hidden="true" />
+            )}
+            <span>{(state.settings.alwaysOnTop ?? true) ? 'PIN' : 'UNPIN'}</span>
+          </button>
           <WindowTitleControls heightClass="h-9" />
         </div>
       )}
@@ -444,7 +508,7 @@ export default function App() {
           </div>
         </main>
 
-        <UpdateNotice />
+        <UpdateNotice onBeforeInstall={handleBeforeUpdateInstall} />
       </div>
 
       {settingsOpen && (

@@ -55,7 +55,7 @@ async function fetchGitHubReleasesBrowser(): Promise<GitHubReleasePayload[]> {
     }));
 }
 
-export function useAppUpdate(): AppUpdateState {
+export function useAppUpdate(onBeforeInstall?: () => Promise<void>): AppUpdateState {
   const desktop = isTauri();
   const [version, setVersion] = useState(() => (desktop ? '' : pkg.version));
   const [update, setUpdate] = useState<Update>();
@@ -121,16 +121,18 @@ export function useAppUpdate(): AppUpdateState {
   const install = useCallback(async () => {
     if (!update) return;
     setBusy(true);
-    setStatus('Mengunduh pembaruan…');
+    setStatus('Menyimpan data & mengunduh pembaruan…');
     try {
+      await onBeforeInstall?.();
       await update.downloadAndInstall();
+      await onBeforeInstall?.();
       setStatus('Memulai ulang Komodoro…');
       await relaunch();
     } catch (error) {
       setStatus(`Gagal memperbarui: ${String(error)}`);
       setBusy(false);
     }
-  }, [update]);
+  }, [update, onBeforeInstall]);
 
   return {
     desktop,
@@ -539,8 +541,12 @@ export function UpdateDialog({ updater }: { updater: AppUpdateState }) {
   );
 }
 
-export function UpdateNotice() {
-  const updater = useAppUpdate();
+export function UpdateNotice({
+  onBeforeInstall,
+}: {
+  onBeforeInstall?: () => Promise<void>;
+} = {}) {
+  const updater = useAppUpdate(onBeforeInstall);
   return (
     <>
       <footer className="flex items-center justify-end pt-1">

@@ -21,9 +21,11 @@ export interface TimerSettings {
   longBreakMinutes: number;
   dailyTargetSessions: number;
   soundEnabled: boolean;
+  alwaysOnTop?: boolean;
 }
 
 export interface KomodoroState {
+  schemaVersion?: number;
   tasks: TaskItem[];
   activeTaskId: string | null;
   completedSessionsToday: number;

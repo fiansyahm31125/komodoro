@@ -3,6 +3,7 @@ import type { KomodoroState, TaskItem } from '../types/komodoro';
 import { getIndonesianDayName, getLocalDateKey } from './time';
 
 const LOCAL_STORAGE_KEY = 'komodoro_offline_state_v1';
+const CURRENT_SCHEMA_VERSION = 2;
 
 const LEGACY_COLLEGE_TASK_TITLES = new Set([
   'Tinjau literatur Bab 2',
@@ -50,6 +51,7 @@ export function createSeedState(): KomodoroState {
   const now = new Date();
   const today = getLocalDateKey(now);
   return {
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     tasks: createProgrammerTasks(),
     activeTaskId: 'task-1',
     completedSessionsToday: 0,
@@ -65,6 +67,7 @@ export function createSeedState(): KomodoroState {
       longBreakMinutes: 15,
       dailyTargetSessions: 5,
       soundEnabled: true,
+      alwaysOnTop: true,
     },
   };
 }
@@ -82,26 +85,33 @@ function normalizeForToday(raw: Partial<KomodoroState>): KomodoroState {
     sessionLogs: Array.isArray(raw.sessionLogs) ? raw.sessionLogs : seed.sessionLogs,
   };
 
-  // Migrate legacy college seed logs/tasks from v0.1.0–v0.1.2 automatically
-  const hadLegacyLogs = merged.sessionLogs.some((log) => LEGACY_COLLEGE_LOG_IDS.has(log.id));
-  if (hadLegacyLogs) {
-    merged.sessionLogs = merged.sessionLogs.filter((log) => !LEGACY_COLLEGE_LOG_IDS.has(log.id));
-    if (merged.sessionLogs.length === 0 && merged.completedSessionsToday === 3 && merged.totalMinutesToday === 75) {
-      merged.completedSessionsToday = 0;
-      merged.totalMinutesToday = 0;
-      merged.yesterdayMinutes = 0;
-      merged.streakDays = 1;
-      merged.streakStartDayLabel = getIndonesianDayName(new Date());
+  // One-time migration from legacy v0.1.0–v0.1.2 college seed data only (never touches user data after v2)
+  if ((raw.schemaVersion ?? 1) < 2) {
+    const hadLegacyLogs = merged.sessionLogs.some((log) => LEGACY_COLLEGE_LOG_IDS.has(log.id));
+    if (hadLegacyLogs) {
+      merged.sessionLogs = merged.sessionLogs.filter((log) => !LEGACY_COLLEGE_LOG_IDS.has(log.id));
+      if (
+        merged.sessionLogs.length === 0 &&
+        merged.completedSessionsToday === 3 &&
+        merged.totalMinutesToday === 75
+      ) {
+        merged.completedSessionsToday = 0;
+        merged.totalMinutesToday = 0;
+        merged.yesterdayMinutes = 0;
+        merged.streakDays = 1;
+        merged.streakStartDayLabel = getIndonesianDayName(new Date());
+      }
+    }
+
+    const allLegacyTasks =
+      merged.tasks.length > 0 &&
+      merged.tasks.every((task) => LEGACY_COLLEGE_TASK_TITLES.has(task.title));
+    if (allLegacyTasks) {
+      merged.tasks = createProgrammerTasks();
+      merged.activeTaskId = 'task-1';
     }
   }
-
-  const allLegacyTasks =
-    merged.tasks.length > 0 &&
-    merged.tasks.every((task) => LEGACY_COLLEGE_TASK_TITLES.has(task.title));
-  if (allLegacyTasks) {
-    merged.tasks = createProgrammerTasks();
-    merged.activeTaskId = 'task-1';
-  }
+  merged.schemaVersion = CURRENT_SCHEMA_VERSION;
 
   const today = getLocalDateKey();
   if (merged.lastActiveDate && merged.lastActiveDate !== today) {
@@ -126,6 +136,25 @@ function normalizeForToday(raw: Partial<KomodoroState>): KomodoroState {
   return merged;
 }
 
+function readLocalStorageState(): Partial<KomodoroState> | null {
+  try {
+    const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<KomodoroState>;
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalStorageState(state: KomodoroState): void {
+  try {
+    window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export async function loadKomodoroState(): Promise<KomodoroState> {
   if (isTauri()) {
     try {
@@ -133,35 +162,42 @@ export async function loadKomodoroState(): Promise<KomodoroState> {
       if (data && typeof data === 'object') {
         return normalizeForToday(data);
       }
-      return createSeedState();
     } catch {
-      return createSeedState();
+      // Fall through to localStorage mirror before ever using seed state
     }
-  }
-
-  try {
-    const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (!raw) return createSeedState();
-    const parsed = JSON.parse(raw) as Partial<KomodoroState>;
-    return normalizeForToday(parsed);
-  } catch {
+    const localMirror = readLocalStorageState();
+    if (localMirror) {
+      return normalizeForToday(localMirror);
+    }
     return createSeedState();
   }
+
+  const local = readLocalStorageState();
+  return local ? normalizeForToday(local) : createSeedState();
 }
 
 export async function saveKomodoroState(state: KomodoroState): Promise<void> {
+  const stamped: KomodoroState = { ...state, schemaVersion: CURRENT_SCHEMA_VERSION };
+  writeLocalStorageState(stamped);
+
   if (isTauri()) {
     try {
-      await invoke('save_state', { state });
+      await invoke('save_state', { state: stamped });
     } catch {
       // Ignore write errors in transient shutdown
     }
-    return;
   }
+}
 
-  try {
-    window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage quota errors
+export async function flushAndBackupBeforeUpdate(state: KomodoroState): Promise<void> {
+  const stamped: KomodoroState = { ...state, schemaVersion: CURRENT_SCHEMA_VERSION };
+  writeLocalStorageState(stamped);
+
+  if (isTauri()) {
+    try {
+      await invoke('backup_before_update', { state: stamped });
+    } catch {
+      await saveKomodoroState(stamped);
+    }
   }
 }

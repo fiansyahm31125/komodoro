@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.6',
+    title: 'Mode Melayang Always-On-Top & Proteksi Data Saat Update',
+    date: '2026-12-08',
+    summary:
+      'Komodoro kini selalu melayang di atas aplikasi lain (dengan tombol PIN di titlebar) dan melindungi seluruh data Pomodoro dengan backup otomatis saat update.',
+    items: [
+      {
+        category: 'new',
+        text: 'Mode Always-On-Top aktif otomatis agar Komodoro tetap melayang di atas aplikasi lain, lengkap dengan tombol PIN/UNPIN di bar atas desktop.',
+      },
+      {
+        category: 'improved',
+        text: 'Backup otomatis (komodoro_state.backup.json & pre-update snapshot) serta recovery fallback memastikan seluruh tugas, statistik, log sesi, dan rekor Fruit Ninja tidak pernah terhapus saat update aplikasi.',
+      },
+    ],
+  },
+  {
     version: '0.1.5',
     title: 'Fruit Ninja Khusus Rehat 5 Menit & Tampilan Lebih Bersih',
     date: '2026-12-08',

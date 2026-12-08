@@ -27,6 +27,42 @@ fn state_path(app: &AppHandle) -> Result<PathBuf, String> {
         .map_err(|error| error.to_string())
 }
 
+fn state_backup_path(app: &AppHandle) -> Result<PathBuf, String> {
+    app.path()
+        .app_data_dir()
+        .map(|dir| dir.join("komodoro_state.backup.json"))
+        .map_err(|error| error.to_string())
+}
+
+fn state_pre_update_path(app: &AppHandle) -> Result<PathBuf, String> {
+    app.path()
+        .app_data_dir()
+        .map(|dir| dir.join("komodoro_state.pre-update.json"))
+        .map_err(|error| error.to_string())
+}
+
+fn read_json_value(path: &Path) -> Option<Value> {
+    let bytes = std::fs::read(path).ok()?;
+    serde_json::from_slice(&bytes).ok()
+}
+
+fn load_state_with_fallback(
+    primary: &Path,
+    backup: &Path,
+    pre_update: &Path,
+) -> Option<Value> {
+    read_json_value(primary)
+        .or_else(|| read_json_value(backup))
+        .or_else(|| read_json_value(pre_update))
+}
+
+fn save_state_with_backup(primary: &Path, backup: &Path, state: &Value) -> Result<(), String> {
+    if primary.is_file() {
+        let _ = std::fs::copy(primary, backup);
+    }
+    write_json_atomic(primary, state)
+}
+
 fn window_bounds_path(app: &AppHandle) -> Result<PathBuf, String> {
     app.path()
         .app_data_dir()
@@ -126,22 +162,26 @@ fn reset_window_size(app: AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 fn load_state(app: AppHandle) -> Result<Option<Value>, String> {
-    let path = state_path(&app)?;
-    match std::fs::read(&path) {
-        Ok(bytes) => {
-            let parsed: Value = serde_json::from_slice(&bytes)
-                .map_err(|error| format!("Could not parse saved state: {error}"))?;
-            Ok(Some(parsed))
-        }
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
-        Err(error) => Err(format!("Could not read saved state: {error}")),
-    }
+    let primary = state_path(&app)?;
+    let backup = state_backup_path(&app)?;
+    let pre_update = state_pre_update_path(&app)?;
+    Ok(load_state_with_fallback(&primary, &backup, &pre_update))
 }
 
 #[tauri::command]
 fn save_state(app: AppHandle, state: Value) -> Result<(), String> {
-    let path = state_path(&app)?;
-    write_json_atomic(&path, &state)
+    let primary = state_path(&app)?;
+    let backup = state_backup_path(&app)?;
+    save_state_with_backup(&primary, &backup, &state)
+}
+
+#[tauri::command]
+fn backup_before_update(app: AppHandle, state: Value) -> Result<(), String> {
+    let primary = state_path(&app)?;
+    let backup = state_backup_path(&app)?;
+    let pre_update = state_pre_update_path(&app)?;
+    write_json_atomic(&pre_update, &state)?;
+    save_state_with_backup(&primary, &backup, &state)
 }
 
 #[tauri::command]
@@ -262,6 +302,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             load_state,
             save_state,
+            backup_before_update,
             fetch_release_notes,
             reset_window_size
         ])
@@ -286,5 +327,31 @@ mod tests {
         let (w_hidpi, h_hidpi) = compute_proper_window_size(2560, 1440, 2.0);
         assert_eq!(w_hidpi, 360.0);
         assert_eq!(h_hidpi, 560.0);
+    }
+
+    #[test]
+    fn load_state_recovers_from_backup_when_primary_corrupt() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let primary = dir.path().join("komodoro_state.json");
+        let backup = dir.path().join("komodoro_state.backup.json");
+        let pre_update = dir.path().join("komodoro_state.pre-update.json");
+
+        let saved = json!({ "completedSessionsToday": 4, "totalMinutesToday": 100 });
+        save_state_with_backup(&primary, &backup, &saved).expect("initial save");
+        let updated = json!({ "completedSessionsToday": 5, "totalMinutesToday": 125 });
+        save_state_with_backup(&primary, &backup, &updated).expect("second save");
+
+        // Corrupt primary file; loader must recover from backup cleanly
+        std::fs::write(&primary, "{corrupt json").expect("corrupt primary");
+        let recovered = load_state_with_fallback(&primary, &backup, &pre_update)
+            .expect("should recover from backup");
+        assert_eq!(recovered["completedSessionsToday"], 4);
+
+        // Corrupt backup too; loader must recover from pre-update snapshot
+        write_json_atomic(&pre_update, &updated).expect("pre-update snapshot");
+        std::fs::write(&backup, "broken").expect("corrupt backup");
+        let recovered_pre = load_state_with_fallback(&primary, &backup, &pre_update)
+            .expect("should recover from pre-update snapshot");
+        assert_eq!(recovered_pre["completedSessionsToday"], 5);
     }
 }
