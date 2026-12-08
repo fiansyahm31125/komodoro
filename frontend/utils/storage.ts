@@ -70,6 +70,7 @@ export function createSeedState(): KomodoroState {
       alarmSound: 'chime',
       alarmVolume: 0.8,
       alwaysOnTop: true,
+      appearance: { mode: 'light', style: 'komodoro' },
     },
   };
 }

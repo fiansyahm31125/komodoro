@@ -10,6 +10,7 @@ import { TaskQueueRail } from './components/TaskQueueRail';
 import { TimerStage } from './components/TimerStage';
 import { UpdateNotice } from './components/UpdateNotice';
 import { WindowTitleControls } from './components/WindowTitleControls';
+import { resolveAppearance } from './themes';
 import type { KomodoroState, TimerMode, TimerSettings } from './types/komodoro';
 import { playSessionChime } from './utils/sound';
 import {
@@ -85,6 +86,13 @@ export default function App() {
     const found = state.tasks.find((t) => t.id === state.activeTaskId && !t.completed);
     return found ?? state.tasks.find((t) => !t.completed) ?? null;
   }, [state.tasks, state.activeTaskId]);
+
+  // Apply persisted Appearance (Light/Dark mode + Style preset)
+  useEffect(() => {
+    const resolved = resolveAppearance(state.settings.appearance);
+    document.documentElement.dataset.mode = resolved.mode;
+    document.documentElement.dataset.style = resolved.style;
+  }, [state.settings.appearance]);
 
   // Sync Tauri always-on-top floating state (enabled by default)
   useEffect(() => {

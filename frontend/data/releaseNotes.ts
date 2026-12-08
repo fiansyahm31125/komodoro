@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.8',
+    title: 'Pengaturan Tampilan & Tema (Light/Dark + 12 Style)',
+    date: '2026-12-08',
+    summary:
+      'Menambahkan sistem tema seperti PostDove dengan mode Light/Dark serta 12 pilihan style visual dan pratinjau langsung di Pengaturan.',
+    items: [
+      {
+        category: 'new',
+        text: 'Mode warna Light dan Dark dengan pratinjau langsung saat dipilih di Pengaturan Timer.',
+      },
+      {
+        category: 'new',
+        text: '12 pilihan style visual: Komodoro, Minimalism, Liquid Glass, Material You, Terminal, Hand-drawn, Y2K Chrome, Bauhaus, Pixel Art, Aurora Gradient, Vaporwave, dan Manga.',
+      },
+    ],
+  },
+  {
     version: '0.1.7',
     title: 'Pengaturan Suara Alarm & Volume Countdown',
     date: '2026-12-08',

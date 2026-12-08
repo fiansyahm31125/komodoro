@@ -1,3 +1,5 @@
+import type { Appearance } from '../themes';
+
 export type TimerMode = 'focus' | 'short' | 'long';
 export type AlarmSoundId = 'chime' | 'bell' | 'digital' | 'radar' | 'lofi';
 
@@ -25,6 +27,7 @@ export interface TimerSettings {
   alarmSound?: AlarmSoundId;
   alarmVolume?: number;
   alwaysOnTop?: boolean;
+  appearance?: Appearance;
 }
 
 export interface KomodoroState {

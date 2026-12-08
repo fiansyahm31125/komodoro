@@ -136,6 +136,526 @@
     color: var(--color-on-cream);
   }
 
+  /* Dark mode default (Komodoro Night) */
+  [data-mode="dark"] {
+    color-scheme: dark;
+    --color-cream: #111614;
+    --color-on-cream: #EDF4F0;
+    --color-light-background: #111614;
+    --color-light-on-background: #EDF4F0;
+    --color-light-surface: #111614;
+    --color-light-on-surface: #EDF4F0;
+    --color-light-surface-container-lowest: #1D2622;
+    --color-light-surface-container-low: #171F1C;
+    --color-light-surface-container: #222D28;
+    --color-light-surface-container-high: #2A3731;
+    --color-light-on-surface-variant: #A7BAB0;
+    --color-light-outline: #6E857A;
+    --color-light-outline-variant: #31423B;
+    --color-light-primary: #0D5B45;
+    --color-light-on-primary: #F2FFF9;
+    --color-light-primary-container: #1B7259;
+    --color-light-on-primary-container: #F2FFF9;
+    --color-mint: #6EE7B7;
+    --color-on-mint: #042419;
+    --color-butter: #FCD34D;
+    --color-on-butter: #251B00;
+    --color-cobalt: #3B82F6;
+    --color-on-cobalt: #FFFFFF;
+    --color-tangerine: #FB923C;
+    --color-on-tangerine: #240D00;
+    --color-blush: #4A2230;
+    --color-on-blush: #FFE4EC;
+  }
+
+  /* === Minimalism === */
+  [data-style="minimalism"][data-mode="dark"] {
+    --color-cream: #121316;
+    --color-on-cream: #F3F4F6;
+    --color-light-on-surface: #F3F4F6;
+    --color-light-surface-container-lowest: #22252A;
+    --color-light-surface-container-low: #1A1C20;
+    --color-light-surface-container: #262930;
+    --color-light-on-surface-variant: #9CA3AF;
+    --color-light-outline-variant: #2E323A;
+    --color-light-primary: #232730;
+    --color-light-primary-container: #323744;
+    --color-mint: #4EDEA3;
+    --color-on-mint: #092218;
+    --color-butter: #FF6C37;
+    --color-on-butter: #FFFFFF;
+    --color-cobalt: #3B82F6;
+    --color-tangerine: #FF7D4D;
+    --color-on-tangerine: #22120C;
+    --color-blush: #22252A;
+    --color-on-blush: #E5E7EB;
+  }
+  [data-style="minimalism"][data-mode="light"] {
+    --color-cream: #F7F8FA;
+    --color-on-cream: #192231;
+    --color-light-on-surface: #192231;
+    --color-light-surface-container-lowest: #FFFFFF;
+    --color-light-surface-container-low: #EEF1F6;
+    --color-light-surface-container: #E3E8F0;
+    --color-light-on-surface-variant: #46556A;
+    --color-light-outline-variant: #CDD4DF;
+    --color-light-primary: #1F2937;
+    --color-light-primary-container: #374151;
+    --color-mint: #A7F3D0;
+    --color-on-mint: #064E3B;
+    --color-butter: #FF6C37;
+    --color-on-butter: #FFFFFF;
+    --color-cobalt: #2563EB;
+    --color-tangerine: #EA580C;
+    --color-on-tangerine: #FFFFFF;
+    --color-blush: #E8ECF3;
+    --color-on-blush: #192231;
+  }
+
+  /* === Liquid Glass === */
+  [data-style="liquid-glass"][data-mode="dark"] {
+    --color-cream: #081624;
+    --color-on-cream: #EDF9FF;
+    --color-light-on-surface: #EDF9FF;
+    --color-light-surface-container-lowest: #18364B;
+    --color-light-surface-container-low: #102738;
+    --color-light-surface-container: #1F4159;
+    --color-light-on-surface-variant: #AAC7D9;
+    --color-light-outline-variant: #345671;
+    --color-light-primary: #0E4A6B;
+    --color-light-primary-container: #18648C;
+    --color-mint: #9EEAFF;
+    --color-on-mint: #0A2535;
+    --color-butter: #7DD3FC;
+    --color-on-butter: #082032;
+    --color-cobalt: #38BDF8;
+    --color-on-cobalt: #082032;
+    --color-tangerine: #FDBA74;
+    --color-on-tangerine: #2B1300;
+    --color-blush: #143247;
+    --color-on-blush: #D6F4FF;
+  }
+  [data-style="liquid-glass"][data-mode="light"] {
+    --color-cream: #EFF7FC;
+    --color-on-cream: #0E2538;
+    --color-light-on-surface: #0E2538;
+    --color-light-surface-container-lowest: #FFFFFF;
+    --color-light-surface-container-low: #E3F0F8;
+    --color-light-surface-container: #D4E6F3;
+    --color-light-on-surface-variant: #3A5A70;
+    --color-light-outline-variant: #AFCDE0;
+    --color-light-primary: #146183;
+    --color-light-primary-container: #227DA5;
+    --color-mint: #BAE6FD;
+    --color-on-mint: #0C354C;
+    --color-butter: #E0F2FE;
+    --color-on-butter: #0C354C;
+    --color-cobalt: #0284C7;
+    --color-tangerine: #FB923C;
+    --color-on-tangerine: #240D00;
+    --color-blush: #DBEAFE;
+    --color-on-blush: #173352;
+  }
+
+  /* === Material You === */
+  [data-style="material-you"][data-mode="light"] {
+    --color-cream: #F5F1FA;
+    --color-on-cream: #282035;
+    --color-light-on-surface: #282035;
+    --color-light-surface-container-lowest: #FDF8FF;
+    --color-light-surface-container-low: #EDE3F5;
+    --color-light-surface-container: #E4D9EF;
+    --color-light-on-surface-variant: #52455F;
+    --color-light-outline-variant: #C0AFCF;
+    --color-light-primary: #5C3D86;
+    --color-light-primary-container: #7453A1;
+    --color-mint: #D8B4FE;
+    --color-on-mint: #2D124D;
+    --color-butter: #FDE68A;
+    --color-on-butter: #332500;
+    --color-cobalt: #6D28D9;
+    --color-tangerine: #F472B6;
+    --color-on-tangerine: #3B0722;
+    --color-blush: #F3E8FF;
+    --color-on-blush: #3B185F;
+  }
+  [data-style="material-you"][data-mode="dark"] {
+    --color-cream: #16111F;
+    --color-on-cream: #EFE7FA;
+    --color-light-on-surface: #EFE7FA;
+    --color-light-surface-container-lowest: #271F36;
+    --color-light-surface-container-low: #1F182B;
+    --color-light-surface-container: #302642;
+    --color-light-on-surface-variant: #BEB0D1;
+    --color-light-outline-variant: #463A5C;
+    --color-light-primary: #5B3D87;
+    --color-light-primary-container: #7251A3;
+    --color-mint: #C7A8F4;
+    --color-on-mint: #211038;
+    --color-butter: #FCD34D;
+    --color-on-butter: #2B1F00;
+    --color-cobalt: #8B5CF6;
+    --color-tangerine: #F472B6;
+    --color-on-tangerine: #30061B;
+    --color-blush: #35234A;
+    --color-on-blush: #F3E8FF;
+  }
+
+  /* === Terminal === */
+  [data-style="terminal"][data-mode="dark"] {
+    --color-cream: #07100A;
+    --color-on-cream: #CCF6D4;
+    --color-light-on-surface: #CCF6D4;
+    --color-light-surface-container-lowest: #15251A;
+    --color-light-surface-container-low: #0D1810;
+    --color-light-surface-container: #1B3223;
+    --color-light-on-surface-variant: #8EBE99;
+    --color-light-outline-variant: #355542;
+    --color-light-primary: #103A20;
+    --color-light-primary-container: #1B5733;
+    --color-mint: #8BFFAA;
+    --color-on-mint: #06210E;
+    --color-butter: #4ADE80;
+    --color-on-butter: #05200E;
+    --color-cobalt: #166534;
+    --color-tangerine: #A3E635;
+    --color-on-tangerine: #122103;
+    --color-blush: #12281A;
+    --color-on-blush: #A7F3D0;
+  }
+  [data-style="terminal"][data-mode="light"] {
+    --color-cream: #F1F8F3;
+    --color-on-cream: #0F2918;
+    --color-light-on-surface: #0F2918;
+    --color-light-surface-container-lowest: #FFFFFF;
+    --color-light-surface-container-low: #E4F2E8;
+    --color-light-surface-container: #D5EAD9;
+    --color-light-on-surface-variant: #2D5A3D;
+    --color-light-outline-variant: #9BC4A8;
+    --color-light-primary: #14532D;
+    --color-light-primary-container: #1D6E3E;
+    --color-mint: #86EFAC;
+    --color-on-mint: #052E16;
+    --color-butter: #BBF7D0;
+    --color-on-butter: #052E16;
+    --color-cobalt: #15803D;
+    --color-tangerine: #65A30D;
+    --color-on-tangerine: #FFFFFF;
+    --color-blush: #DCFCE7;
+    --color-on-blush: #14532D;
+  }
+
+  /* === Hand-drawn === */
+  [data-style="hand-drawn"][data-mode="light"] {
+    --color-cream: #F5EAD8;
+    --color-on-cream: #292219;
+    --color-light-on-surface: #292219;
+    --color-light-surface-container-lowest: #FFF8E9;
+    --color-light-surface-container-low: #EFE0C7;
+    --color-light-surface-container: #E4D5B8;
+    --color-light-on-surface-variant: #5A4B3A;
+    --color-light-outline-variant: #AA9473;
+    --color-light-primary: #8C3B2A;
+    --color-light-primary-container: #A64D39;
+    --color-mint: #CFE5C7;
+    --color-on-mint: #1D3318;
+    --color-butter: #F6D88C;
+    --color-on-butter: #332200;
+    --color-cobalt: #3B5998;
+    --color-tangerine: #E07A5F;
+    --color-on-tangerine: #2B0D06;
+    --color-blush: #F2D7CE;
+    --color-on-blush: #3D1A12;
+  }
+  [data-style="hand-drawn"][data-mode="dark"] {
+    --color-cream: #1F1914;
+    --color-on-cream: #F5E8D5;
+    --color-light-on-surface: #F5E8D5;
+    --color-light-surface-container-lowest: #332A22;
+    --color-light-surface-container-low: #29211B;
+    --color-light-surface-container: #3D3228;
+    --color-light-on-surface-variant: #C4B199;
+    --color-light-outline-variant: #5E4E3E;
+    --color-light-primary: #8C3B2A;
+    --color-light-primary-container: #A84C39;
+    --color-mint: #A8D5BA;
+    --color-on-mint: #13291B;
+    --color-butter: #F2AB83;
+    --color-on-butter: #2B1105;
+    --color-cobalt: #6B8CAE;
+    --color-tangerine: #F4A261;
+    --color-on-tangerine: #2B1200;
+    --color-blush: #472B24;
+    --color-on-blush: #FCE1D8;
+  }
+
+  /* === Y2K Chrome === */
+  [data-style="y2k-chrome"][data-mode="light"] {
+    --color-cream: #DEE3F3;
+    --color-on-cream: #171C37;
+    --color-light-on-surface: #171C37;
+    --color-light-surface-container-lowest: #F5F7FF;
+    --color-light-surface-container-low: #CFD8F0;
+    --color-light-surface-container: #C0CEE8;
+    --color-light-on-surface-variant: #374566;
+    --color-light-outline-variant: #929FC1;
+    --color-light-primary: #4438A9;
+    --color-light-primary-container: #5C4EC7;
+    --color-mint: #A5F3FC;
+    --color-on-mint: #0C3547;
+    --color-butter: #E0E7FF;
+    --color-on-butter: #1E1B4B;
+    --color-cobalt: #4F46E5;
+    --color-tangerine: #EC4899;
+    --color-on-tangerine: #FFFFFF;
+    --color-blush: #FCE7F3;
+    --color-on-blush: #4A0D2E;
+  }
+  [data-style="y2k-chrome"][data-mode="dark"] {
+    --color-cream: #121528;
+    --color-on-cream: #E8ECFF;
+    --color-light-on-surface: #E8ECFF;
+    --color-light-surface-container-lowest: #23284A;
+    --color-light-surface-container-low: #1A1E38;
+    --color-light-surface-container: #2B3159;
+    --color-light-on-surface-variant: #A8B2D8;
+    --color-light-outline-variant: #4A5484;
+    --color-light-primary: #4338CA;
+    --color-light-primary-container: #5B50E0;
+    --color-mint: #67E8F9;
+    --color-on-mint: #082835;
+    --color-butter: #BBC3FF;
+    --color-on-butter: #141840;
+    --color-cobalt: #6366F1;
+    --color-tangerine: #F472B6;
+    --color-on-tangerine: #31071C;
+    --color-blush: #342147;
+    --color-on-blush: #F5D0FE;
+  }
+
+  /* === Bauhaus === */
+  [data-style="bauhaus"][data-mode="light"] {
+    --color-cream: #F3EEDF;
+    --color-on-cream: #201C16;
+    --color-light-on-surface: #201C16;
+    --color-light-surface-container-lowest: #FFFCF3;
+    --color-light-surface-container-low: #E9E1CE;
+    --color-light-surface-container: #E0D5BC;
+    --color-light-on-surface-variant: #453C30;
+    --color-light-outline-variant: #423929;
+    --color-light-primary: #B12623;
+    --color-light-primary-container: #CE3B37;
+    --color-mint: #FACC15;
+    --color-on-mint: #241D00;
+    --color-butter: #FDE047;
+    --color-on-butter: #241D00;
+    --color-cobalt: #1D4ED8;
+    --color-tangerine: #1D4ED8;
+    --color-on-tangerine: #FFFFFF;
+    --color-blush: #E9E1CE;
+    --color-on-blush: #201C16;
+  }
+  [data-style="bauhaus"][data-mode="dark"] {
+    --color-cream: #181613;
+    --color-on-cream: #F6F1E6;
+    --color-light-on-surface: #F6F1E6;
+    --color-light-surface-container-lowest: #2A2621;
+    --color-light-surface-container-low: #211E1A;
+    --color-light-surface-container: #332E28;
+    --color-light-on-surface-variant: #C2B8A8;
+    --color-light-outline-variant: #6B6153;
+    --color-light-primary: #B91C1C;
+    --color-light-primary-container: #DC2626;
+    --color-mint: #FACC15;
+    --color-on-mint: #211A00;
+    --color-butter: #FDE047;
+    --color-on-butter: #211A00;
+    --color-cobalt: #2563EB;
+    --color-tangerine: #FACC15;
+    --color-on-tangerine: #211A00;
+    --color-blush: #302A22;
+    --color-on-blush: #F6F1E6;
+  }
+
+  /* === Pixel Art === */
+  [data-style="pixel-art"][data-mode="dark"] {
+    --color-cream: #131731;
+    --color-on-cream: #FFF4D2;
+    --color-light-on-surface: #FFF4D2;
+    --color-light-surface-container-lowest: #2C3762;
+    --color-light-surface-container-low: #1E2445;
+    --color-light-surface-container: #354478;
+    --color-light-on-surface-variant: #C7D0F4;
+    --color-light-outline-variant: #6472A8;
+    --color-light-primary: #2A356B;
+    --color-light-primary-container: #3D4C94;
+    --color-mint: #6EE7B7;
+    --color-on-mint: #082419;
+    --color-butter: #FFCF55;
+    --color-on-butter: #241A09;
+    --color-cobalt: #4F46E5;
+    --color-tangerine: #FF6B6B;
+    --color-on-tangerine: #FFFFFF;
+    --color-blush: #352957;
+    --color-on-blush: #FFE8B6;
+  }
+  [data-style="pixel-art"][data-mode="light"] {
+    --color-cream: #F7F4E9;
+    --color-on-cream: #1B2040;
+    --color-light-on-surface: #1B2040;
+    --color-light-surface-container-lowest: #FFFFFF;
+    --color-light-surface-container-low: #EBE6D5;
+    --color-light-surface-container: #DED7C1;
+    --color-light-on-surface-variant: #444B6E;
+    --color-light-outline-variant: #8D96BF;
+    --color-light-primary: #303B7A;
+    --color-light-primary-container: #4554A3;
+    --color-mint: #86EFAC;
+    --color-on-mint: #0B2E19;
+    --color-butter: #FCD34D;
+    --color-on-butter: #241A00;
+    --color-cobalt: #4338CA;
+    --color-tangerine: #EF4444;
+    --color-on-tangerine: #FFFFFF;
+    --color-blush: #E8E4F7;
+    --color-on-blush: #1B2040;
+  }
+  [data-style="pixel-art"] * {
+    border-radius: 4px !important;
+  }
+
+  /* === Aurora Gradient === */
+  [data-style="aurora-gradient"][data-mode="dark"] {
+    --color-cream: #0A1428;
+    --color-on-cream: #EAF5FF;
+    --color-light-on-surface: #EAF5FF;
+    --color-light-surface-container-lowest: #1C2D48;
+    --color-light-surface-container-low: #121F35;
+    --color-light-surface-container: #263A54;
+    --color-light-on-surface-variant: #BACEEC;
+    --color-light-outline-variant: #3B5874;
+    --color-light-primary: #0F4C5C;
+    --color-light-primary-container: #1B687C;
+    --color-mint: #76E8D0;
+    --color-on-mint: #0B2822;
+    --color-butter: #A5F3FC;
+    --color-on-butter: #09242E;
+    --color-cobalt: #6366F1;
+    --color-tangerine: #C084FC;
+    --color-on-tangerine: #240A3D;
+    --color-blush: #1D2B4C;
+    --color-on-blush: #DDF3FF;
+  }
+  [data-style="aurora-gradient"][data-mode="light"] {
+    --color-cream: #EFF9F8;
+    --color-on-cream: #0E2630;
+    --color-light-on-surface: #0E2630;
+    --color-light-surface-container-lowest: #FFFFFF;
+    --color-light-surface-container-low: #E1F2F1;
+    --color-light-surface-container: #CFE8E6;
+    --color-light-on-surface-variant: #345963;
+    --color-light-outline-variant: #9BC7C4;
+    --color-light-primary: #16675E;
+    --color-light-primary-container: #228277;
+    --color-mint: #99F6E4;
+    --color-on-mint: #0A2E2B;
+    --color-butter: #CFFAFE;
+    --color-on-butter: #0B2D36;
+    --color-cobalt: #4F46E5;
+    --color-tangerine: #A855F7;
+    --color-on-tangerine: #FFFFFF;
+    --color-blush: #E0E7FF;
+    --color-on-blush: #1E1B4B;
+  }
+
+  /* === Vaporwave === */
+  [data-style="vaporwave"][data-mode="dark"] {
+    --color-cream: #1C0F2D;
+    --color-on-cream: #FFEAFE;
+    --color-light-on-surface: #FFEAFE;
+    --color-light-surface-container-lowest: #382151;
+    --color-light-surface-container-low: #2A153E;
+    --color-light-surface-container: #47285E;
+    --color-light-on-surface-variant: #E4BCE8;
+    --color-light-outline-variant: #735186;
+    --color-light-primary: #6D1D7A;
+    --color-light-primary-container: #8B2B9B;
+    --color-mint: #5EEAD4;
+    --color-on-mint: #062825;
+    --color-butter: #FFAAEE;
+    --color-on-butter: #331135;
+    --color-cobalt: #7C3AED;
+    --color-tangerine: #FF6AD5;
+    --color-on-tangerine: #2B0622;
+    --color-blush: #3D1A4F;
+    --color-on-blush: #FFD6F6;
+  }
+  [data-style="vaporwave"][data-mode="light"] {
+    --color-cream: #FDF2FA;
+    --color-on-cream: #2E1038;
+    --color-light-on-surface: #2E1038;
+    --color-light-surface-container-lowest: #FFFFFF;
+    --color-light-surface-container-low: #F6E4F3;
+    --color-light-surface-container: #EDD2EA;
+    --color-light-on-surface-variant: #6B3C73;
+    --color-light-outline-variant: #D5A9D2;
+    --color-light-primary: #91397B;
+    --color-light-primary-container: #AD4A94;
+    --color-mint: #99F6E4;
+    --color-on-mint: #0A2E2B;
+    --color-butter: #FBCFE8;
+    --color-on-butter: #4A0D32;
+    --color-cobalt: #7C3AED;
+    --color-tangerine: #EC4899;
+    --color-on-tangerine: #FFFFFF;
+    --color-blush: #FCE7F3;
+    --color-on-blush: #4A0D32;
+  }
+
+  /* === Manga === */
+  [data-style="manga"][data-mode="light"] {
+    --color-cream: #F1F0EC;
+    --color-on-cream: #181814;
+    --color-light-on-surface: #181814;
+    --color-light-surface-container-lowest: #FFFFFB;
+    --color-light-surface-container-low: #E7E6E1;
+    --color-light-surface-container: #DAD8D0;
+    --color-light-on-surface-variant: #40403A;
+    --color-light-outline-variant: #31312D;
+    --color-light-primary: #20201C;
+    --color-light-primary-container: #383831;
+    --color-mint: #E2E1DA;
+    --color-on-mint: #141410;
+    --color-butter: #FFFFFB;
+    --color-on-butter: #141410;
+    --color-cobalt: #252521;
+    --color-tangerine: #181814;
+    --color-on-tangerine: #FFFFFB;
+    --color-blush: #E5E4DD;
+    --color-on-blush: #181814;
+  }
+  [data-style="manga"][data-mode="dark"] {
+    --color-cream: #141412;
+    --color-on-cream: #F4F3EC;
+    --color-light-on-surface: #F4F3EC;
+    --color-light-surface-container-lowest: #252521;
+    --color-light-surface-container-low: #1C1C19;
+    --color-light-surface-container: #2E2E29;
+    --color-light-on-surface-variant: #B8B7AE;
+    --color-light-outline-variant: #6B6A62;
+    --color-light-primary: #2B2B26;
+    --color-light-primary-container: #3F3F38;
+    --color-mint: #E6E5DC;
+    --color-on-mint: #141410;
+    --color-butter: #F4F3EC;
+    --color-on-butter: #141410;
+    --color-cobalt: #3A3A34;
+    --color-tangerine: #F4F3EC;
+    --color-on-tangerine: #141410;
+    --color-blush: #242420;
+    --color-on-blush: #F4F3EC;
+  }
+
   /* Subtle warm scrollbar for desktop */
   ::-webkit-scrollbar {
     width: 8px;
