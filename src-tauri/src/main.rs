@@ -261,7 +261,7 @@ async fn fetch_release_notes() -> Result<Value, String> {
         .map_err(|error| format!("Could not initialize HTTP client: {error}"))?;
 
     let response = client
-        .get("https://api.github.com/repos/fiansyahm31125/komodoro/releases")
+        .get("https://api.github.com/repos/fiansyahm31125/komodoro-releases/releases")
         .query(&[("per_page", "8")])
         .header("Accept", "application/vnd.github+json")
         .send()

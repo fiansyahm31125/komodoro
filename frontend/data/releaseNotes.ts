@@ -14,6 +14,19 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.11',
+    title: 'Repo Rilis Publik Khusus (komodoro-releases)',
+    date: '2026-12-09',
+    summary:
+      'Auto-updater dan catatan rilis kini diarahkan ke repository rilis publik khusus fiansyahm31125/komodoro-releases.',
+    items: [
+      {
+        category: 'improved',
+        text: 'Endpoint auto-updater, catatan rilis, dan workflow GitHub Actions kini mempublikasikan installer serta latest.json ke repo publik fiansyahm31125/komodoro-releases.',
+      },
+    ],
+  },
+  {
     version: '0.1.10',
     title: 'Mode Mini ala MP3 Player (264×96)',
     date: '2026-12-08',

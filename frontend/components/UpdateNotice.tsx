@@ -29,7 +29,7 @@ export interface AppUpdateState {
 }
 
 const GITHUB_RELEASES_API =
-  'https://api.github.com/repos/fiansyahm31125/komodoro/releases?per_page=8';
+  'https://api.github.com/repos/fiansyahm31125/komodoro-releases/releases?per_page=8';
 
 async function fetchGitHubReleasesBrowser(): Promise<GitHubReleasePayload[]> {
   const resp = await fetch(GITHUB_RELEASES_API, {
