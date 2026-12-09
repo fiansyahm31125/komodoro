@@ -925,7 +925,7 @@ export function FruitNinjaGame({
             </span>
             <div className="flex flex-col min-w-0">
               <h2 id="fruit-ninja-title" className="font-headline text-label-lg leading-tight truncate">
-                Komodoro Fruit Ninja
+                Komodoro
               </h2>
               <div className="flex items-center gap-2 font-label text-[10px] text-white/75 tabular-nums">
                 <span>SKOR: <strong className="text-butter">{score}</strong></span>
@@ -975,7 +975,7 @@ export function FruitNinjaGame({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Tutup Fruit Ninja"
+              aria-label="Tutup game"
               className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/10 hover:bg-red-500 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -999,9 +999,6 @@ export function FruitNinjaGame({
                 <img src={appleSrc} alt="Apel hijau" className="w-10 h-10 drop-shadow-md" />
                 <img src={mangoSrc} alt="Mangga" className="w-10 h-10 drop-shadow-md" />
               </div>
-              <h3 className="font-headline text-headline-lg text-butter drop-shadow">
-                FRUIT NINJA
-              </h3>
               <button
                 id="fruit-ninja-start-btn"
                 type="button"

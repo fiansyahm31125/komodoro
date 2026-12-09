@@ -14,6 +14,18 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.12',
+    title: 'Tampilan Mini-Game Lebih Minimalis',
+    date: '2026-12-09',
+    summary: 'Menghapus tulisan Fruit Ninja pada header dan layar awal mini-game agar tampilan lebih bersih.',
+    items: [
+      {
+        category: 'improved',
+        text: 'Menghapus teks judul Fruit Ninja pada layar awal dan header mini-game.',
+      },
+    ],
+  },
+  {
     version: '0.1.11',
     title: 'Repo Rilis Publik Khusus (komodoro-releases)',
     date: '2026-12-09',

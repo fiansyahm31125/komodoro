@@ -518,8 +518,8 @@ export default function App() {
                 id="fruit-ninja-btn"
                 type="button"
                 onClick={() => setGameOpen(true)}
-                aria-label="Main mini-game Fruit Ninja"
-                title="Main Fruit Ninja (Rehat 5m)"
+                aria-label="Main mini-game tebas buah"
+                title="Main Tebas Buah (Rehat 5m)"
                 className="inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-tangerine hover:text-on-tangerine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
               >
                 <Swords className="w-4 h-4 sm:w-5 sm:h-5" />
