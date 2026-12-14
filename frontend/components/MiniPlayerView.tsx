@@ -1,6 +1,20 @@
-import { isTauri } from '@tauri-apps/api/core';
+import { useEffect, useState } from 'react';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { Maximize2, Pause, Pin, PinOff, Play, RotateCcw, SkipForward, X } from 'lucide-react';
+import {
+  Maximize2,
+  Pause,
+  Pin,
+  PinOff,
+  Play,
+  RotateCcw,
+  Signal,
+  SignalLow,
+  SignalMedium,
+  SkipForward,
+  WifiOff,
+  X,
+} from 'lucide-react';
 import type { TimerMode } from '../types/komodoro';
 import { formatClock } from '../utils/time';
 import { KomodoLogo } from './KomodoLogo';
@@ -19,12 +33,41 @@ interface MiniPlayerViewProps {
   onExitMini: () => void;
 }
 
+type LatencyState =
+  | { status: 'checking' }
+  | { status: 'offline' }
+  | { status: 'online'; ms: number };
+
+async function probeLatency(desktop: boolean): Promise<LatencyState> {
+  if (desktop) {
+    try {
+      const ms = await invoke<number | null>('measure_latency');
+      if (typeof ms === 'number' && Number.isFinite(ms)) {
+        return { status: 'online', ms: Math.max(1, Math.round(ms)) };
+      }
+      return { status: 'offline' };
+    } catch {
+      return { status: 'offline' };
+    }
+  }
+
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return { status: 'offline' };
+  }
+  const start = performance.now();
+  try {
+    await fetch(window.location.origin, { method: 'HEAD', cache: 'no-store' });
+    return { status: 'online', ms: Math.max(1, Math.round(performance.now() - start)) };
+  } catch {
+    return { status: 'offline' };
+  }
+}
+
 export function MiniPlayerView({
   mode,
   remainingSeconds,
   totalSeconds,
   isRunning,
-  activeTaskTitle,
   alwaysOnTop,
   onToggleRun,
   onReset,
@@ -33,6 +76,23 @@ export function MiniPlayerView({
   onExitMini,
 }: MiniPlayerViewProps) {
   const desktop = isTauri();
+  const [latency, setLatency] = useState<LatencyState>({ status: 'checking' });
+
+  useEffect(() => {
+    let active = true;
+    const runProbe = () => {
+      void probeLatency(desktop).then((result) => {
+        if (active) setLatency(result);
+      });
+    };
+    runProbe();
+    const id = window.setInterval(runProbe, 4000);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
+  }, [desktop]);
+
   const progressPct =
     totalSeconds > 0
       ? Math.min(100, Math.max(0, Math.round(((totalSeconds - remainingSeconds) / totalSeconds) * 100)))
@@ -40,6 +100,42 @@ export function MiniPlayerView({
 
   const modeBadge =
     mode === 'focus' ? 'FOKUS' : mode === 'short' ? 'REHAT 5M' : 'REHAT 15M';
+
+  const quality: 'good' | 'medium' | 'bad' | 'checking' =
+    latency.status === 'checking'
+      ? 'checking'
+      : latency.status === 'offline'
+        ? 'bad'
+        : latency.ms <= 80
+          ? 'good'
+          : latency.ms <= 180
+            ? 'medium'
+            : 'bad';
+
+  const signalColorClass =
+    quality === 'good'
+      ? 'text-[#4ADE80]'
+      : quality === 'medium'
+        ? 'text-[#FACC15]'
+        : quality === 'bad'
+          ? 'text-[#F87171]'
+          : 'text-light-on-primary/70';
+
+  const latencyText =
+    latency.status === 'checking'
+      ? '… ms'
+      : latency.status === 'offline'
+        ? 'Offline'
+        : `${latency.ms} ms`;
+
+  const latencyTitle =
+    latency.status === 'checking'
+      ? 'Memeriksa latency…'
+      : latency.status === 'offline'
+        ? 'Jaringan terputus (Offline)'
+        : `Latency: ${latency.ms} ms (${
+            quality === 'good' ? 'Lancar' : quality === 'medium' ? 'Sedang' : 'Buruk'
+          })`;
 
   return (
     <div
@@ -76,10 +172,23 @@ export function MiniPlayerView({
               {modeBadge}
             </span>
             <span
+              id="mini-latency-indicator"
               data-tauri-drag-region
-              className="font-body text-[11px] text-light-on-primary-container/90 truncate"
+              title={latencyTitle}
+              className="inline-flex items-center gap-1 min-w-0 font-label text-[11px] font-semibold tabular-nums text-light-on-primary-container"
             >
-              {mode === 'focus' ? (activeTaskTitle ?? 'Fokus bebas') : 'Rehat sejenak'}
+              {latency.status === 'offline' ? (
+                <WifiOff className={`w-3.5 h-3.5 shrink-0 ${signalColorClass}`} aria-hidden="true" />
+              ) : quality === 'good' ? (
+                <Signal className={`w-3.5 h-3.5 shrink-0 ${signalColorClass}`} aria-hidden="true" />
+              ) : quality === 'medium' ? (
+                <SignalMedium className={`w-3.5 h-3.5 shrink-0 ${signalColorClass}`} aria-hidden="true" />
+              ) : (
+                <SignalLow className={`w-3.5 h-3.5 shrink-0 ${signalColorClass}`} aria-hidden="true" />
+              )}
+              <span data-tauri-drag-region className={`truncate ${signalColorClass}`}>
+                {latencyText}
+              </span>
             </span>
           </div>
 

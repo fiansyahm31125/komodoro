@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
+    net::{SocketAddr, TcpStream},
     path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
@@ -213,6 +214,27 @@ fn backup_before_update(app: AppHandle, state: Value) -> Result<(), String> {
 }
 
 #[tauri::command]
+async fn measure_latency() -> Option<u64> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let targets: [SocketAddr; 2] = [
+            ([1, 1, 1, 1], 443).into(),
+            ([8, 8, 8, 8], 443).into(),
+        ];
+        let timeout = Duration::from_secs(2);
+        for addr in targets {
+            let start = Instant::now();
+            if TcpStream::connect_timeout(&addr, timeout).is_ok() {
+                return Some(start.elapsed().as_millis().max(1) as u64);
+            }
+        }
+        None
+    })
+    .await
+    .ok()
+    .flatten()
+}
+
+#[tauri::command]
 async fn send_telegram_message(
     bot_token: String,
     chat_id: String,
@@ -379,6 +401,7 @@ fn main() {
             load_state,
             save_state,
             backup_before_update,
+            measure_latency,
             send_telegram_message,
             fetch_release_notes,
             set_mini_mode,

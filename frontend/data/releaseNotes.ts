@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.13',
+    title: 'Indikator Sinyal & Latency Real-Time di Mode Mini',
+    date: '2026-12-14',
+    summary:
+      'Teks Fokus bebas di Mode Mini diganti dengan monitor latency jaringan real-time lengkap dengan ikon sinyal hijau/kuning/merah.',
+    items: [
+      {
+        category: 'new',
+        text: 'Monitor latency real-time (ms) di Mode Mini via TCP ping ringan di backend Rust setiap 4 detik.',
+      },
+      {
+        category: 'improved',
+        text: 'Warna ikon sinyal & angka latency otomatis berubah: Hijau (≤ 80 ms lancar), Kuning (81–180 ms sedang), dan Merah (> 180 ms buruk atau Offline).',
+      },
+    ],
+  },
+  {
     version: '0.1.12',
     title: 'Tampilan Mini-Game Lebih Minimalis',
     date: '2026-12-09',
