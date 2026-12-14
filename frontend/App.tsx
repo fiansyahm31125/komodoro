@@ -7,12 +7,19 @@ import { FruitNinjaGame } from './components/FruitNinjaGame';
 import { KomodoLogo } from './components/KomodoLogo';
 import { MiniPlayerView } from './components/MiniPlayerView';
 import { SettingsModal } from './components/SettingsModal';
+import { SnakesLaddersGame } from './components/SnakesLaddersGame';
+import { SnakesLaddersLogo } from './components/SnakesLaddersLogo';
 import { TaskQueueRail } from './components/TaskQueueRail';
 import { TimerStage } from './components/TimerStage';
 import { UpdateNotice } from './components/UpdateNotice';
 import { WindowTitleControls } from './components/WindowTitleControls';
 import { resolveAppearance } from './themes';
-import type { KomodoroState, TimerMode, TimerSettings } from './types/komodoro';
+import type {
+  KomodoroState,
+  SnakesLaddersSave,
+  TimerMode,
+  TimerSettings,
+} from './types/komodoro';
 import { playSessionChime } from './utils/sound';
 import {
   createSeedState,
@@ -39,7 +46,7 @@ export default function App() {
   const [remainingSeconds, setRemainingSeconds] = useState<number>(25 * 60);
   const [isRunning, setIsRunning] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [gameOpen, setGameOpen] = useState(false);
+  const [activeGame, setActiveGame] = useState<'fruit' | 'snakes' | null>(null);
   const [miniMode, setMiniMode] = useState(false);
 
   const deadlineRef = useRef<number | null>(null);
@@ -197,7 +204,7 @@ export default function App() {
         void sendTelegramNotification(tg, msg).catch(() => {});
       }
 
-      setGameOpen(false);
+      setActiveGame(null);
       setMode('focus');
       setRemainingSeconds(getModeDurationSeconds('focus', currentState.settings));
     }
@@ -234,12 +241,14 @@ export default function App() {
       setIsRunning(false);
       deadlineRef.current = null;
       setMode(nextMode);
-      if (nextMode !== 'short') {
-        setGameOpen(false);
+      if (nextMode === 'focus') {
+        setActiveGame(null);
+      } else if (nextMode === 'long' && activeGame === 'fruit') {
+        setActiveGame(null);
       }
       setRemainingSeconds(getModeDurationSeconds(nextMode, stateRef.current.settings));
     },
-    [],
+    [activeGame],
   );
 
   const handleToggleRun = useCallback(() => {
@@ -269,7 +278,7 @@ export default function App() {
       const next = !prev;
       if (next) {
         setSettingsOpen(false);
-        setGameOpen(false);
+        setActiveGame(null);
       }
       if (desktop) {
         void invoke('set_mini_mode', { mini: next }).catch(() => {});
@@ -287,7 +296,7 @@ export default function App() {
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
           target.isContentEditable);
-      if (isEditable || settingsOpen || gameOpen) return;
+      if (isEditable || settingsOpen || activeGame !== null) return;
 
       if (e.code === 'Space') {
         e.preventDefault();
@@ -303,7 +312,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleToggleRun, handleReset, handleToggleMiniMode, settingsOpen, gameOpen]);
+  }, [handleToggleRun, handleReset, handleToggleMiniMode, settingsOpen, activeGame]);
 
   function handleSelectTask(id: string) {
     setState((prev) => ({ ...prev, activeTaskId: id }));
@@ -397,6 +406,13 @@ export default function App() {
       fruitNinjaBestScore: Math.max(prev.fruitNinjaBestScore ?? 0, nextScore),
     }));
   }
+
+  const handleSaveSnakesLadders = useCallback((nextSave: SnakesLaddersSave) => {
+    setState((prev) => ({
+      ...prev,
+      snakesLadders: nextSave,
+    }));
+  }, []);
 
   const estimatedFinish = useMemo(
     () => calculateEstimatedFinish(state.tasks, remainingSeconds, mode, state.settings),
@@ -504,8 +520,8 @@ export default function App() {
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-gutter-sm shrink-0">
-            <div className="inline-flex items-center gap-1 sm:gap-gutter-xs px-2.5 py-1 sm:px-gutter-md sm:py-gutter-sm rounded-full bg-butter text-on-butter">
+          <div className="flex items-center gap-1 sm:gap-gutter-sm shrink-0">
+            <div className="inline-flex items-center gap-1 sm:gap-gutter-xs px-2 py-1 sm:px-gutter-md sm:py-gutter-sm rounded-full bg-butter text-on-butter">
               <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current shrink-0" aria-hidden="true" />
               <span id="header-session-badge" className="font-body text-label-sm sm:text-label-lg font-semibold tabular-nums">
                 {state.completedSessionsToday}/{state.settings.dailyTargetSessions}
@@ -517,12 +533,24 @@ export default function App() {
               <button
                 id="fruit-ninja-btn"
                 type="button"
-                onClick={() => setGameOpen(true)}
+                onClick={() => setActiveGame('fruit')}
                 aria-label="Main mini-game tebas buah"
                 title="Main Tebas Buah (Rehat 5m)"
-                className="inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-tangerine hover:text-on-tangerine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
+                className="inline-flex items-center justify-center w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-tangerine hover:text-on-tangerine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
               >
-                <Swords className="w-4 h-4 sm:w-5 sm:h-5" />
+                <Swords className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
+              </button>
+            )}
+
+            {(mode === 'short' || mode === 'long') && (
+              <button
+                id="snakes-ladders-btn"
+                type="button"
+                onClick={() => setActiveGame('snakes')}
+                aria-label="Buka permainan papan"
+                className="inline-flex items-center justify-center w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-mint hover:text-on-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
+              >
+                <SnakesLaddersLogo className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             )}
 
@@ -533,12 +561,12 @@ export default function App() {
               aria-label="Aktifkan atau matikan suara pengingat"
               aria-pressed={state.settings.soundEnabled}
               title={state.settings.soundEnabled ? 'Suara aktif' : 'Suara nonaktif'}
-              className="inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-mint hover:text-on-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
+              className="inline-flex items-center justify-center w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-mint hover:text-on-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
             >
               {state.settings.soundEnabled ? (
-                <Volume2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                <Volume2 className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
               ) : (
-                <VolumeX className="w-4 h-4 sm:w-5 sm:h-5" />
+                <VolumeX className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
               )}
             </button>
 
@@ -548,9 +576,9 @@ export default function App() {
               onClick={() => setSettingsOpen(true)}
               aria-label="Buka pengaturan timer"
               title="Pengaturan durasi"
-              className="inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-mint hover:text-on-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
+              className="inline-flex items-center justify-center w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-mint hover:text-on-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt cursor-pointer"
             >
-              <SlidersHorizontal className="w-4 h-4 sm:w-5 sm:h-5" />
+              <SlidersHorizontal className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
             </button>
           </div>
         </header>
@@ -608,14 +636,25 @@ export default function App() {
         />
       )}
 
-      {gameOpen && (
+      {activeGame === 'fruit' && (
         <FruitNinjaGame
           bestScore={state.fruitNinjaBestScore ?? 0}
           soundEnabled={state.settings.soundEnabled}
           timerBadge={formatClock(remainingSeconds)}
           onBestScore={handleSaveBestScore}
           onToggleSound={handleToggleSound}
-          onClose={() => setGameOpen(false)}
+          onClose={() => setActiveGame(null)}
+        />
+      )}
+
+      {activeGame === 'snakes' && (
+        <SnakesLaddersGame
+          saved={state.snakesLadders}
+          soundEnabled={state.settings.soundEnabled}
+          timerBadge={formatClock(remainingSeconds)}
+          onSave={handleSaveSnakesLadders}
+          onToggleSound={handleToggleSound}
+          onClose={() => setActiveGame(null)}
         />
       )}
     </div>

@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.14',
+    title: 'Mini-Game Papan Ular Tangga Persisten',
+    date: '2026-12-14',
+    summary:
+      'Menambahkan mini-game Ular Tangga offline dengan ikon logo ringkas dan penyimpanan posisi otomatis sehingga permainan bisa dilanjutkan kapan saja saat istirahat.',
+    items: [
+      {
+        category: 'new',
+        text: 'Mini-game papan Ular Tangga 10×10 lengkap dengan animasi dadu, langkah bidak, mode lawan Bot / 2 Pemain, dan efek suara offline.',
+      },
+      {
+        category: 'new',
+        text: 'Progres papan, giliran, skor menang, dan posisi terakhir tersimpan otomatis agar bisa langsung dilanjutkan pada jeda istirahat berikutnya.',
+      },
+    ],
+  },
+  {
     version: '0.1.13',
     title: 'Indikator Sinyal & Latency Real-Time di Mode Mini',
     date: '2026-12-14',

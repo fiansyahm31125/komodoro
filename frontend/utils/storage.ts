@@ -47,6 +47,19 @@ function createProgrammerTasks(): TaskItem[] {
   ];
 }
 
+export const DEFAULT_SNAKES_LADDERS_SAVE = {
+  playMode: 'bot' as const,
+  playerPos: 1,
+  botPos: 1,
+  turn: 'p1' as const,
+  lastDice: null as number | null,
+  lastEvent: '',
+  winner: null as 'p1' | 'p2' | null,
+  rollsCount: 0,
+  p1Wins: 0,
+  p2Wins: 0,
+};
+
 export function createSeedState(): KomodoroState {
   const now = new Date();
   const today = getLocalDateKey(now);
@@ -79,6 +92,7 @@ export function createSeedState(): KomodoroState {
         notifyBreakDone: true,
       },
     },
+    snakesLadders: { ...DEFAULT_SNAKES_LADDERS_SAVE },
   };
 }
 

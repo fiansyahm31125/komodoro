@@ -3,6 +3,21 @@ import type { Appearance } from '../themes';
 export type TimerMode = 'focus' | 'short' | 'long';
 export type AlarmSoundId = 'chime' | 'bell' | 'digital' | 'radar' | 'lofi';
 
+export type SnakesLaddersPlayMode = 'bot' | '2p';
+
+export interface SnakesLaddersSave {
+  playMode: SnakesLaddersPlayMode;
+  playerPos: number;
+  botPos: number;
+  turn: 'p1' | 'p2';
+  lastDice: number | null;
+  lastEvent: string;
+  winner: 'p1' | 'p2' | null;
+  rollsCount: number;
+  p1Wins: number;
+  p2Wins: number;
+}
+
 export interface TaskItem {
   id: string;
   title: string;
@@ -52,4 +67,5 @@ export interface KomodoroState {
   sessionLogs: SessionLogItem[];
   settings: TimerSettings;
   fruitNinjaBestScore?: number;
+  snakesLadders?: SnakesLaddersSave;
 }
