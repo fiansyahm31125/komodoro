@@ -14,6 +14,19 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.15',
+    title: 'Tampilan Game Full Icon Tanpa Teks',
+    date: '2026-12-14',
+    summary:
+      'Kedua mini-game (Tebas Buah & Ular Tangga) kini tampil 100% berbasis ikon tanpa tulisan kata-kata.',
+    items: [
+      {
+        category: 'improved',
+        text: 'Seluruh tombol, status giliran, indikator skor/langkah, dan layar mulai/akhir pada kedua mini-game menggunakan tampilan full icon yang bersih dan ringkas.',
+      },
+    ],
+  },
+  {
     version: '0.1.14',
     title: 'Mini-Game Papan Ular Tangga Persisten',
     date: '2026-12-14',

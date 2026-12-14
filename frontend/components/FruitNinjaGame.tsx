@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RotateCcw, Swords, Trophy, Volume2, VolumeX, X } from 'lucide-react';
+import { Bomb, Play, RotateCcw, Sparkles, Star, Swords, Trophy, Volume2, VolumeX, X } from 'lucide-react';
 import dojoBgSrc from '../assets/game/dojo-bg.jpg';
 import watermelonSrc from '../assets/game/watermelon.png';
 import orangeSrc from '../assets/game/orange.png';
@@ -646,11 +646,11 @@ export function FruitNinjaGame({
               textsRef.current.push({
                 x: Math.min(width - 70, Math.max(70, comboPosRef.current.x)),
                 y: Math.max(52, comboPosRef.current.y - 26),
-                text: `COMBO ${comboCountRef.current}×! +${bonus}`,
+                text: `${comboCountRef.current}×`,
                 color: '#A5F2D0',
                 alpha: 1,
                 vy: -42,
-                scale: 1.25,
+                scale: 1.35,
               });
             }
             comboCountRef.current = 0;
@@ -913,27 +913,25 @@ export function FruitNinjaGame({
       id="fruit-ninja-modal"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="fruit-ninja-title"
+      aria-label="Komodoro"
       className="fixed inset-0 z-[110] flex items-center justify-center bg-on-cream/65 backdrop-blur-[2px] p-2 sm:p-4"
     >
       <div className="relative flex flex-col w-full max-w-[680px] h-[min(92dvh,560px)] rounded-xl border border-light-outline-variant bg-[#2A180D] text-white shadow-2xl overflow-hidden select-none">
-        {/* Compact Game HUD Header */}
+        {/* Full-icon Game HUD Header */}
         <header className="flex items-center justify-between gap-2 px-3 py-2 bg-[#1F1108] border-b border-white/10 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-mint text-on-mint shrink-0">
               <Swords className="w-4 h-4" />
             </span>
-            <div className="flex flex-col min-w-0">
-              <h2 id="fruit-ninja-title" className="font-headline text-label-lg leading-tight truncate">
-                Komodoro
-              </h2>
-              <div className="flex items-center gap-2 font-label text-[10px] text-white/75 tabular-nums">
-                <span>SKOR: <strong className="text-butter">{score}</strong></span>
-                <span className="inline-flex items-center gap-0.5">
-                  <Trophy className="w-3 h-3 text-tangerine" />
-                  {Math.max(bestScore, score)}
-                </span>
-              </div>
+            <div className="flex items-center gap-2.5 font-label text-xs text-white/85 tabular-nums">
+              <span className="inline-flex items-center gap-1">
+                <Star className="w-3.5 h-3.5 text-butter fill-current" aria-hidden="true" />
+                <strong className="text-butter">{score}</strong>
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Trophy className="w-3.5 h-3.5 text-tangerine" aria-hidden="true" />
+                <span>{Math.max(bestScore, score)}</span>
+              </span>
             </div>
           </div>
 
@@ -990,69 +988,73 @@ export function FruitNinjaGame({
             className="block w-full h-full cursor-crosshair touch-none"
           />
 
-          {/* Ready Overlay */}
+          {/* Ready Overlay (Icon-only) */}
           {phase === 'ready' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/35 p-4 text-center">
-              <div className="flex items-center gap-2">
-                <img src={watermelonSrc} alt="Semangka" className="w-12 h-12 drop-shadow-md" />
-                <img src={orangeSrc} alt="Jeruk" className="w-10 h-10 drop-shadow-md" />
-                <img src={appleSrc} alt="Apel hijau" className="w-10 h-10 drop-shadow-md" />
-                <img src={mangoSrc} alt="Mangga" className="w-10 h-10 drop-shadow-md" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/35 p-4 text-center">
+              <div className="flex items-center gap-2.5">
+                <img src={watermelonSrc} alt="" className="w-12 h-12 drop-shadow-md" />
+                <img src={orangeSrc} alt="" className="w-10 h-10 drop-shadow-md" />
+                <img src={appleSrc} alt="" className="w-10 h-10 drop-shadow-md" />
+                <img src={mangoSrc} alt="" className="w-10 h-10 drop-shadow-md" />
               </div>
               <button
                 id="fruit-ninja-start-btn"
                 type="button"
                 onClick={startNewGame}
-                className="mt-1 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-butter text-on-butter font-headline text-title-md hover:bg-tangerine hover:text-on-tangerine transition-colors cursor-pointer shadow-lg"
+                aria-label="Mulai"
+                className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-butter text-on-butter hover:bg-tangerine hover:text-on-tangerine transition-transform hover:scale-105 cursor-pointer shadow-xl"
               >
-                <Swords className="w-4 h-4" />
-                <span>Mulai Tebas!</span>
+                <Play className="w-7 h-7 fill-current ml-0.5" aria-hidden="true" />
               </button>
             </div>
           )}
 
-          {/* Game Over Overlay */}
+          {/* Game Over Overlay (Icon-only) */}
           {phase === 'gameover' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 p-4 text-center">
-              <span className="px-3 py-1 rounded-full bg-tangerine text-on-tangerine font-label text-label-sm uppercase">
-                {gameOverReason === 'bomb' ? 'KENA BOM!' : '3 BUAH TERLEWAT'}
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/55 p-4 text-center">
+              <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-tangerine text-on-tangerine shadow-lg">
+                {gameOverReason === 'bomb' ? (
+                  <Bomb className="w-6 h-6" aria-hidden="true" />
+                ) : (
+                  <X className="w-7 h-7 stroke-[3]" aria-hidden="true" />
+                )}
               </span>
-              <h3 className="font-headline text-headline-lg text-white">Game Over</h3>
-              <div className="flex items-center gap-4 px-5 py-2.5 rounded-xl bg-black/40 border border-white/10">
-                <div className="flex flex-col">
-                  <span className="font-label text-[10px] text-white/65">SKOR</span>
+
+              <div className="flex items-center gap-4 px-5 py-3 rounded-xl bg-black/45 border border-white/15">
+                <div className="flex items-center gap-1.5">
+                  <Star className="w-5 h-5 text-butter fill-current" aria-hidden="true" />
                   <span className="font-headline text-headline-lg text-butter tabular-nums">
                     {score}
                   </span>
                 </div>
-                <div className="w-px h-8 bg-white/15" />
-                <div className="flex flex-col">
-                  <span className="font-label text-[10px] text-white/65">TERBAIK</span>
+                <div className="w-px h-7 bg-white/15" />
+                <div className="flex items-center gap-1.5">
+                  <Trophy className="w-5 h-5 text-mint" aria-hidden="true" />
                   <span className="font-headline text-headline-lg text-mint tabular-nums">
                     {Math.max(bestScore, score)}
                   </span>
+                  {newBestAchieved && (
+                    <Sparkles className="w-4 h-4 text-butter animate-pulse" aria-hidden="true" />
+                  )}
                 </div>
               </div>
-              {newBestAchieved && (
-                <span className="font-label text-label-sm text-mint">
-                  Rekor baru tercapai!
-                </span>
-              )}
-              <div className="flex items-center gap-2 mt-1">
+
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={startNewGame}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-butter text-on-butter font-body text-label-lg hover:bg-tangerine hover:text-on-tangerine transition-colors cursor-pointer"
+                  aria-label="Main lagi"
+                  className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-butter text-on-butter hover:bg-tangerine hover:text-on-tangerine transition-colors cursor-pointer shadow-lg"
                 >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>Main Lagi</span>
+                  <RotateCcw className="w-5 h-5" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex items-center px-4 py-2 rounded-full bg-white/15 text-white font-body text-label-sm hover:bg-white/25 transition-colors cursor-pointer"
+                  aria-label="Tutup"
+                  className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/15 text-white hover:bg-white/25 transition-colors cursor-pointer"
                 >
-                  Kembali Fokus
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
             </div>
