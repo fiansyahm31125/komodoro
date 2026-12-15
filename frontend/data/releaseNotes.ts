@@ -14,6 +14,19 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.16',
+    title: 'Titlebar Tetap Terkunci di Atas Saat Scroll',
+    date: '2026-12-15',
+    summary:
+      'Header titlebar desktop (tombol Minimize, Maximize/Restore, Exit, MINI, dan PIN) kini tetap diam di atas dan tidak ikut ter-scroll.',
+    items: [
+      {
+        category: 'fixed',
+        text: 'Memindahkan area scroll ke kontainer konten utama sehingga bar kontrol jendela (Minimize, Maximize, Close, MINI, PIN) selalu tetap di atas saat menggulir antrean tugas.',
+      },
+    ],
+  },
+  {
     version: '0.1.15',
     title: 'Tampilan Game Full Icon Tanpa Teks',
     date: '2026-12-14',

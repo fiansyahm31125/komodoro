@@ -438,16 +438,17 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-cream text-on-cream">
-      {/* Desktop frameless drag strip (only when running inside Tauri) */}
+    <div className="h-screen w-screen overflow-hidden flex flex-col bg-cream text-on-cream">
+      {/* Desktop frameless drag strip (pinned at top, never scrolls) */}
       {desktop && (
         <div
+          id="desktop-titlebar"
           data-tauri-drag-region
-          className="h-9 pl-4 bg-light-surface-container-low/80 border-b border-light-outline-variant/50 flex items-center justify-between shrink-0 select-none"
+          className="h-9 pl-3 sm:pl-4 bg-light-surface-container-low/95 backdrop-blur-sm border-b border-light-outline-variant/60 flex items-center justify-between shrink-0 select-none z-40"
         >
           <span
             data-tauri-drag-region
-            className="font-label text-label-sm text-light-on-surface-variant tracking-wider uppercase"
+            className="font-label text-[10px] sm:text-label-sm text-light-on-surface-variant tracking-wider uppercase truncate mr-2"
           >
             komodoro · offline
           </span>
@@ -495,7 +496,8 @@ export default function App() {
         </div>
       )}
 
-      <div className="w-full max-w-7xl mx-auto p-3 sm:p-page-margin pb-3 sm:pb-4 flex flex-col gap-3 sm:gap-gutter-md flex-1">
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
+        <div className="w-full max-w-7xl mx-auto p-3 sm:p-page-margin pb-3 sm:pb-4 flex flex-col gap-3 sm:gap-gutter-md min-h-full">
         {/* Top Header Strip */}
         <header className="flex items-center justify-between gap-2 sm:gap-gutter-md px-0.5 sm:px-gutter-sm py-0.5 sm:py-gutter-xs">
           <div className="flex items-center gap-2 sm:gap-gutter-md min-w-0">
@@ -625,6 +627,7 @@ export default function App() {
         </main>
 
         <UpdateNotice onBeforeInstall={handleBeforeUpdateInstall} />
+        </div>
       </div>
 
       {settingsOpen && (
