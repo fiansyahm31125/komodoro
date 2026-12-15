@@ -14,6 +14,19 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.17',
+    title: 'Footer Tetap Terkunci di Bawah Saat Scroll',
+    date: '2026-12-15',
+    summary:
+      'Footer aplikasi (tombol status versi dan cek pembaruan) kini tetap diam di bagian bawah layar dan tidak ikut ter-scroll.',
+    items: [
+      {
+        category: 'fixed',
+        text: 'Memindahkan footer UpdateNotice ke luar kontainer scroll utama dan menatanya sebagai bar bawah tetap (fixed footer) agar selalu terlihat saat menggulir.',
+      },
+    ],
+  },
+  {
     version: '0.1.16',
     title: 'Titlebar Tetap Terkunci di Atas Saat Scroll',
     date: '2026-12-15',

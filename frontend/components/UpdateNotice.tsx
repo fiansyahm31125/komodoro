@@ -549,8 +549,13 @@ export function UpdateNotice({
   const updater = useAppUpdate(onBeforeInstall);
   return (
     <>
-      <footer className="flex items-center justify-end pt-1">
-        <UpdateStatusButton updater={updater} />
+      <footer
+        id="app-footer"
+        className="shrink-0 bg-light-surface-container-low/95 backdrop-blur-sm border-t border-light-outline-variant/60 z-30"
+      >
+        <div className="w-full max-w-7xl mx-auto px-3 sm:px-page-margin py-1.5 sm:py-2 flex items-center justify-end">
+          <UpdateStatusButton updater={updater} />
+        </div>
       </footer>
       <UpdateDialog updater={updater} />
     </>

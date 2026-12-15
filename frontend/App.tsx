@@ -625,10 +625,10 @@ export default function App() {
             />
           </div>
         </main>
-
-        <UpdateNotice onBeforeInstall={handleBeforeUpdateInstall} />
         </div>
       </div>
+
+      <UpdateNotice onBeforeInstall={handleBeforeUpdateInstall} />
 
       {settingsOpen && (
         <SettingsModal
