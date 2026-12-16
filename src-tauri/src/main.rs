@@ -11,7 +11,11 @@ use std::{
     },
     time::{Duration, Instant},
 };
-use tauri::{AppHandle, LogicalSize, Manager, WebviewWindow, WindowEvent};
+use tauri::{
+    AppHandle, LogicalSize, Manager, WebviewWindow, WindowEvent,
+    menu::{Menu, MenuItem},
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+};
 
 #[derive(Clone, Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -319,12 +323,54 @@ async fn fetch_release_notes() -> Result<Value, String> {
     Ok(Value::Array(items))
 }
 
+fn show_main_window(app: &AppHandle) {
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.unminimize();
+        let _ = win.show();
+        let _ = win.set_focus();
+    }
+}
+
+fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
+    let show_item = MenuItem::with_id(app, "show", "Tampilkan Komodoro", true, None::<&str>)?;
+    let quit_item = MenuItem::with_id(app, "quit", "Keluar", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&show_item, &quit_item])?;
+
+    let mut builder = TrayIconBuilder::with_id("komodoro-tray")
+        .tooltip("Komodoro — Ruang Fokus")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match event.id.as_ref() {
+            "show" => show_main_window(app),
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                show_main_window(tray.app_handle());
+            }
+        });
+
+    if let Some(icon) = app.default_window_icon() {
+        builder = builder.icon(icon.clone());
+    }
+
+    builder.build(app)?;
+    Ok(())
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(MiniModeState(AtomicBool::new(false)))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .setup(|app| {
+            setup_tray(app.handle())?;
             if let Some(main_win) = app.get_webview_window("main") {
                 let bounds_file = app.path().app_data_dir()?.join("window-bounds-v2.json");
                 let saved = load_window_bounds(&bounds_file);
@@ -339,6 +385,11 @@ fn main() {
                 let app_handle_ev = app.handle().clone();
 
                 main_win.on_window_event(move |event| {
+                    if let WindowEvent::CloseRequested { api, .. } = event {
+                        api.prevent_close();
+                        let _ = win_ref.hide();
+                        return;
+                    }
                     if let WindowEvent::Resized(phys) = event {
                         if phys.width == 0 || phys.height == 0 {
                             return;

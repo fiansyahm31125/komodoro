@@ -3,6 +3,7 @@ import { invoke, isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
   Maximize2,
+  Minus,
   Pause,
   Pin,
   PinOff,
@@ -208,6 +209,18 @@ export function MiniPlayerView({
                 {alwaysOnTop ? <Pin className="w-3 h-3" /> : <PinOff className="w-3 h-3" />}
               </button>
             )}
+            {desktop && (
+              <button
+                id="mini-minimize-btn"
+                type="button"
+                onClick={() => void getCurrentWindow().minimize().catch(() => {})}
+                title="Perkecil"
+                aria-label="Perkecil jendela"
+                className="inline-flex items-center justify-center w-5 h-5 rounded-full text-light-on-primary/80 hover:bg-white/15 hover:text-light-on-primary transition-colors cursor-pointer"
+              >
+                <Minus className="w-3 h-3" />
+              </button>
+            )}
             <button
               id="exit-mini-btn"
               type="button"
@@ -222,8 +235,8 @@ export function MiniPlayerView({
               <button
                 type="button"
                 onClick={() => void getCurrentWindow().close().catch(() => {})}
-                title="Tutup"
-                aria-label="Tutup jendela"
+                title="Sembunyikan ke background"
+                aria-label="Sembunyikan jendela ke background"
                 className="inline-flex items-center justify-center w-5 h-5 rounded-full text-light-on-primary/80 hover:bg-[#e81123] hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-3 h-3" />

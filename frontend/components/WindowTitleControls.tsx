@@ -71,8 +71,8 @@ export function WindowTitleControls({ heightClass = 'h-9' }: { heightClass?: str
       </button>
       <button
         type="button"
-        aria-label="Tutup jendela"
-        title="Tutup"
+        aria-label="Sembunyikan jendela ke background"
+        title="Sembunyikan ke background"
         onClick={() => void getCurrentWindow().close().catch(() => {})}
         className="inline-flex w-11 items-center justify-center text-light-on-surface-variant hover:bg-[#e81123] hover:text-white transition-colors duration-state-change cursor-pointer"
       >
