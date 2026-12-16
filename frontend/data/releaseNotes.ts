@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.18',
+    title: 'Tombol Minimize Mode Mini & Berjalan di Background (System Tray)',
+    date: '2026-12-16',
+    summary:
+      'Mode Mini kini memiliki tombol Minimize, dan aplikasi tetap berjalan di background melalui ikon System Tray saat jendela ditutup.',
+    items: [
+      {
+        category: 'new',
+        text: 'Menambahkan System Tray (klik kiri untuk menampilkan kembali jendela, klik kanan untuk Tampilkan Komodoro / Keluar) sehingga menutup jendela hanya menyembunyikan aplikasi ke background.',
+      },
+      {
+        category: 'fixed',
+        text: 'Menambahkan tombol Minimize pada jendela Mode Mini.',
+      },
+    ],
+  },
+  {
     version: '0.1.17',
     title: 'Footer Tetap Terkunci di Bawah Saat Scroll',
     date: '2026-12-15',
