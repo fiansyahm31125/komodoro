@@ -14,6 +14,23 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.19',
+    title: 'Pemutar Radio Lo-Fi di Bagian Bawah Mode Mini',
+    date: '2026-12-21',
+    summary:
+      'Bagian bawah Mode Mini kini dilengkapi pemutar Radio Lo-Fi offline dengan beberapa stasiun yang dapat diputar, dijeda, dibisukan, dan diganti salurannya.',
+    items: [
+      {
+        category: 'new',
+        text: 'Menambahkan mesin audio Radio Lo-Fi offline (88.5 FM Rainy Rhodes, 92.3 FM Midnight Café, 96.8 FM Tokyo Lo-Fi, 101.4 FM Forest Study) dengan akord hangat, vinyl crackle, dan beat santai.',
+      },
+      {
+        category: 'new',
+        text: 'Menambahkan bar pemutar Radio Lo-Fi di bagian bawah Mode Mini lengkap dengan tombol Play/Pause, ganti stasiun sebelumnya/berikutnya, dan Mute/Unmute.',
+      },
+    ],
+  },
+  {
     version: '0.1.18',
     title: 'Tombol Minimize Mode Mini & Berjalan di Background (System Tray)',
     date: '2026-12-16',

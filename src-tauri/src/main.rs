@@ -94,9 +94,9 @@ const COMPACT_HEIGHT: f64 = 560.0;
 const MIN_WIDTH: f64 = 320.0;
 const MIN_HEIGHT: f64 = 460.0;
 const MINI_WIDTH: f64 = 264.0;
-const MINI_HEIGHT: f64 = 96.0;
+const MINI_HEIGHT: f64 = 138.0;
 const MINI_MIN_WIDTH: f64 = 240.0;
-const MINI_MIN_HEIGHT: f64 = 86.0;
+const MINI_MIN_HEIGHT: f64 = 128.0;
 
 struct MiniModeState(AtomicBool);
 

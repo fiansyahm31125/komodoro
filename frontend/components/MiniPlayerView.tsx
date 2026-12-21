@@ -2,21 +2,27 @@ import { useEffect, useState } from 'react';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
+  ChevronLeft,
+  ChevronRight,
   Maximize2,
   Minus,
   Pause,
   Pin,
   PinOff,
   Play,
+  Radio,
   RotateCcw,
   Signal,
   SignalLow,
   SignalMedium,
   SkipForward,
+  Volume2,
+  VolumeX,
   WifiOff,
   X,
 } from 'lucide-react';
 import type { TimerMode } from '../types/komodoro';
+import { lofiRadio, type LofiRadioSnapshot } from '../utils/lofiRadio';
 import { formatClock } from '../utils/time';
 import { KomodoLogo } from './KomodoLogo';
 
@@ -78,6 +84,9 @@ export function MiniPlayerView({
 }: MiniPlayerViewProps) {
   const desktop = isTauri();
   const [latency, setLatency] = useState<LatencyState>({ status: 'checking' });
+  const [radio, setRadio] = useState<LofiRadioSnapshot>(() => lofiRadio.getSnapshot());
+
+  useEffect(() => lofiRadio.subscribe(setRadio), []);
 
   useEffect(() => {
     let active = true;
@@ -150,7 +159,7 @@ export function MiniPlayerView({
         className={
           desktop
             ? 'h-full w-full flex flex-col justify-between'
-            : 'w-[264px] h-[96px] rounded-xl overflow-hidden bg-light-primary text-light-on-primary shadow-2xl border border-light-outline-variant/40 flex flex-col justify-between'
+            : 'w-[264px] h-[138px] rounded-xl overflow-hidden bg-light-primary text-light-on-primary shadow-2xl border border-light-outline-variant/40 flex flex-col justify-between'
         }
       >
         {/* Top draggable strip */}
@@ -296,11 +305,109 @@ export function MiniPlayerView({
         </div>
 
         {/* Bottom MP3-style Seek / Progress Bar */}
-        <div className="w-full h-1.5 bg-light-primary-container shrink-0">
+        <div className="w-full h-1 bg-light-primary-container shrink-0">
           <div
             className="h-full bg-mint transition-[width] duration-300 ease-out"
             style={{ width: `${progressPct}%` }}
           />
+        </div>
+
+        {/* Bottom Lo-Fi Radio Player Strip */}
+        <div
+          id="mini-lofi-radio"
+          className="flex items-center justify-between gap-1.5 px-2.5 h-10 bg-light-primary-container/90 text-light-on-primary-container border-t border-white/10 shrink-0"
+        >
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span
+              className={`inline-flex items-center justify-center w-6 h-6 rounded-md shrink-0 ${
+                radio.isPlaying
+                  ? 'bg-mint text-on-mint'
+                  : 'bg-white/10 text-light-on-primary-container/80'
+              }`}
+              aria-hidden="true"
+            >
+              {radio.isPlaying ? (
+                <span className="inline-flex items-end gap-[2px] h-3">
+                  <span className="w-[2px] h-2 bg-current rounded-full animate-pulse" />
+                  <span className="w-[2px] h-3 bg-current rounded-full animate-bounce" />
+                  <span className="w-[2px] h-1.5 bg-current rounded-full animate-pulse" />
+                </span>
+              ) : (
+                <Radio className="w-3.5 h-3.5" />
+              )}
+            </span>
+            <div className="min-w-0 leading-tight">
+              <div className="flex items-center gap-1">
+                <span className="font-label text-[9px] font-bold uppercase tracking-wider text-mint tabular-nums shrink-0">
+                  {radio.station.freq}
+                </span>
+                {radio.isPlaying && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#4ADE80] animate-pulse shrink-0" />
+                )}
+              </div>
+              <p className="font-body text-[11px] font-medium truncate text-light-on-primary">
+                {radio.station.name}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              id="lofi-prev-btn"
+              type="button"
+              onClick={() => lofiRadio.prevStation()}
+              title="Stasiun sebelumnya"
+              aria-label="Stasiun radio lo-fi sebelumnya"
+              className="inline-flex items-center justify-center w-6 h-6 rounded-full text-light-on-primary-container/85 hover:bg-white/15 hover:text-light-on-primary transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              id="lofi-play-btn"
+              type="button"
+              onClick={() => lofiRadio.toggle()}
+              title={radio.isPlaying ? 'Jeda Radio Lo-Fi' : 'Putar Radio Lo-Fi'}
+              aria-label={radio.isPlaying ? 'Jeda radio lo-fi' : 'Putar radio lo-fi'}
+              className={`inline-flex items-center justify-center w-7 h-7 rounded-full transition-colors cursor-pointer shadow-sm ${
+                radio.isPlaying
+                  ? 'bg-mint text-on-mint hover:bg-butter hover:text-on-butter'
+                  : 'bg-white/15 text-light-on-primary hover:bg-mint hover:text-on-mint'
+              }`}
+            >
+              {radio.isPlaying ? (
+                <Pause className="w-3.5 h-3.5 fill-current" />
+              ) : (
+                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+              )}
+            </button>
+
+            <button
+              id="lofi-next-btn"
+              type="button"
+              onClick={() => lofiRadio.nextStation()}
+              title="Stasiun berikutnya"
+              aria-label="Stasiun radio lo-fi berikutnya"
+              className="inline-flex items-center justify-center w-6 h-6 rounded-full text-light-on-primary-container/85 hover:bg-white/15 hover:text-light-on-primary transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              id="lofi-mute-btn"
+              type="button"
+              onClick={() => lofiRadio.toggleMute()}
+              title={radio.muted ? 'Bunyikan radio' : 'Bisukan radio'}
+              aria-label={radio.muted ? 'Bunyikan radio lo-fi' : 'Bisukan radio lo-fi'}
+              className="inline-flex items-center justify-center w-6 h-6 rounded-full text-light-on-primary-container/80 hover:bg-white/15 hover:text-light-on-primary transition-colors cursor-pointer"
+            >
+              {radio.muted ? (
+                <VolumeX className="w-3.5 h-3.5 text-[#F87171]" />
+              ) : (
+                <Volume2 className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </div>
