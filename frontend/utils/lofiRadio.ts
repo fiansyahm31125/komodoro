@@ -75,6 +75,102 @@ export const LOFI_STATIONS: LofiStation[] = [
     filterHz: 1850,
     noiseGain: 0.032,
   },
+  {
+    id: 'sunset-balcony',
+    freq: '103.2 FM',
+    name: 'Sunset Balcony',
+    bpm: 74,
+    chords: [
+      [233.08, 293.66, 349.23, 440.0], // Bbmaj7
+      [196.0, 233.08, 293.66, 349.23], // Gm7
+      [155.56, 196.0, 233.08, 293.66], // Ebmaj7
+      [174.61, 220.0, 261.63, 349.23], // Fadd9
+    ],
+    bass: [116.54, 98.0, 77.78, 87.31],
+    melodyPool: [466.16, 523.25, 587.33, 698.46, 783.99],
+    filterHz: 2450,
+    noiseGain: 0.02,
+  },
+  {
+    id: 'neon-subway',
+    freq: '104.7 FM',
+    name: 'Neon Subway',
+    bpm: 82,
+    chords: [
+      [130.81, 155.56, 196.0, 233.08, 293.66], // Cm9
+      [207.65, 261.63, 311.13, 392.0], // Abmaj7
+      [174.61, 207.65, 261.63, 311.13], // Fm7
+      [196.0, 233.08, 293.66, 349.23], // Gm7
+    ],
+    bass: [65.41, 103.83, 87.31, 98.0],
+    melodyPool: [523.25, 587.33, 622.25, 783.99, 932.33],
+    filterHz: 2850,
+    noiseGain: 0.016,
+  },
+  {
+    id: 'quiet-library',
+    freq: '105.9 FM',
+    name: 'Quiet Library',
+    bpm: 62,
+    chords: [
+      [207.65, 261.63, 311.13, 392.0], // Abmaj7
+      [174.61, 207.65, 261.63, 311.13], // Fm7
+      [138.59, 174.61, 207.65, 261.63], // Dbmaj7
+      [155.56, 196.0, 233.08, 293.66], // Eb6/9
+    ],
+    bass: [103.83, 87.31, 69.3, 77.78],
+    melodyPool: [415.3, 466.16, 523.25, 622.25, 698.46],
+    filterHz: 1750,
+    noiseGain: 0.03,
+  },
+  {
+    id: 'warm-vinyl',
+    freq: '106.5 FM',
+    name: 'Warm Vinyl',
+    bpm: 70,
+    chords: [
+      [164.81, 196.0, 246.94, 293.66, 369.99], // Em9
+      [220.0, 261.63, 329.63, 392.0], // Am7
+      [146.83, 174.61, 220.0, 261.63], // Dm7
+      [196.0, 246.94, 293.66, 369.99], // Gmaj7
+    ],
+    bass: [82.41, 110.0, 73.42, 98.0],
+    melodyPool: [493.88, 523.25, 587.33, 659.25, 783.99],
+    filterHz: 2100,
+    noiseGain: 0.036,
+  },
+  {
+    id: 'coastal-breeze',
+    freq: '107.1 FM',
+    name: 'Coastal Breeze',
+    bpm: 76,
+    chords: [
+      [130.81, 164.81, 196.0, 246.94, 293.66], // Cmaj9
+      [174.61, 220.0, 261.63, 329.63], // Fmaj7
+      [164.81, 196.0, 246.94, 293.66], // Em7
+      [146.83, 174.61, 220.0, 261.63], // Dm7
+    ],
+    bass: [65.41, 87.31, 82.41, 73.42],
+    melodyPool: [523.25, 587.33, 659.25, 783.99, 987.77],
+    filterHz: 2550,
+    noiseGain: 0.025,
+  },
+  {
+    id: 'starlight-attic',
+    freq: '108.0 FM',
+    name: 'Starlight Attic',
+    bpm: 66,
+    chords: [
+      [185.0, 220.0, 277.18, 329.63], // F#m7
+      [146.83, 185.0, 220.0, 277.18], // Dmaj7
+      [123.47, 146.83, 185.0, 220.0], // Bm7
+      [164.81, 207.65, 246.94, 329.63], // Eadd9
+    ],
+    bass: [92.5, 73.42, 61.74, 82.41],
+    melodyPool: [440.0, 493.88, 554.37, 659.25, 739.99],
+    filterHz: 1950,
+    noiseGain: 0.029,
+  },
 ];
 
 export interface LofiRadioSnapshot {
@@ -87,6 +183,23 @@ export interface LofiRadioSnapshot {
 
 type Listener = (snapshot: LofiRadioSnapshot) => void;
 
+const STORAGE_VOLUME_KEY = 'komodoro-lofi-volume';
+
+function readInitialVolume(): number {
+  if (typeof window === 'undefined') return 0.55;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_VOLUME_KEY);
+    if (raw === null) return 0.55;
+    const parsed = Number(raw);
+    if (Number.isFinite(parsed)) {
+      return Math.max(0, Math.min(1, parsed));
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 0.55;
+}
+
 class LofiRadioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
@@ -97,7 +210,7 @@ class LofiRadioEngine {
 
   private isPlaying = false;
   private stationIndex = 0;
-  private volume = 0.55;
+  private volume = readInitialVolume();
   private muted = false;
 
   private nextStepTime = 0;
@@ -436,8 +549,30 @@ class LofiRadioEngine {
     this.emit();
   }
 
+  setVolume(nextVolume: number): void {
+    const clamped = Math.max(0, Math.min(1, Number.isFinite(nextVolume) ? nextVolume : this.volume));
+    this.volume = clamped;
+    this.muted = clamped === 0;
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(STORAGE_VOLUME_KEY, String(clamped));
+      } catch {
+        // ignore storage errors
+      }
+    }
+    this.applyVolume();
+    this.emit();
+  }
+
   toggleMute(): void {
-    this.muted = !this.muted;
+    if (this.muted || this.volume === 0) {
+      this.muted = false;
+      if (this.volume === 0) {
+        this.volume = 0.55;
+      }
+    } else {
+      this.muted = true;
+    }
     this.applyVolume();
     this.emit();
   }

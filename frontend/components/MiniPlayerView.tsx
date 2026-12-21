@@ -16,6 +16,7 @@ import {
   SignalLow,
   SignalMedium,
   SkipForward,
+  Volume1,
   Volume2,
   VolumeX,
   WifiOff,
@@ -159,7 +160,7 @@ export function MiniPlayerView({
         className={
           desktop
             ? 'h-full w-full flex flex-col justify-between'
-            : 'w-[264px] h-[138px] rounded-xl overflow-hidden bg-light-primary text-light-on-primary shadow-2xl border border-light-outline-variant/40 flex flex-col justify-between'
+            : 'w-[264px] h-[162px] rounded-xl overflow-hidden bg-light-primary text-light-on-primary shadow-2xl border border-light-outline-variant/40 flex flex-col justify-between'
         }
       >
         {/* Top draggable strip */}
@@ -315,98 +316,124 @@ export function MiniPlayerView({
         {/* Bottom Lo-Fi Radio Player Strip */}
         <div
           id="mini-lofi-radio"
-          className="flex items-center justify-between gap-1.5 px-2.5 h-10 bg-light-primary-container/90 text-light-on-primary-container border-t border-white/10 shrink-0"
+          className="flex flex-col justify-center gap-1 px-2.5 py-1.5 bg-light-primary-container/90 text-light-on-primary-container border-t border-white/10 shrink-0"
         >
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span
-              className={`inline-flex items-center justify-center w-6 h-6 rounded-md shrink-0 ${
-                radio.isPlaying
-                  ? 'bg-mint text-on-mint'
-                  : 'bg-white/10 text-light-on-primary-container/80'
-              }`}
-              aria-hidden="true"
-            >
-              {radio.isPlaying ? (
-                <span className="inline-flex items-end gap-[2px] h-3">
-                  <span className="w-[2px] h-2 bg-current rounded-full animate-pulse" />
-                  <span className="w-[2px] h-3 bg-current rounded-full animate-bounce" />
-                  <span className="w-[2px] h-1.5 bg-current rounded-full animate-pulse" />
-                </span>
-              ) : (
-                <Radio className="w-3.5 h-3.5" />
-              )}
-            </span>
-            <div className="min-w-0 leading-tight">
-              <div className="flex items-center gap-1">
-                <span className="font-label text-[9px] font-bold uppercase tracking-wider text-mint tabular-nums shrink-0">
-                  {radio.station.freq}
-                </span>
-                {radio.isPlaying && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#4ADE80] animate-pulse shrink-0" />
+          <div className="flex items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span
+                className={`inline-flex items-center justify-center w-6 h-6 rounded-md shrink-0 ${
+                  radio.isPlaying
+                    ? 'bg-mint text-on-mint'
+                    : 'bg-white/10 text-light-on-primary-container/80'
+                }`}
+                aria-hidden="true"
+              >
+                {radio.isPlaying ? (
+                  <span className="inline-flex items-end gap-[2px] h-3">
+                    <span className="w-[2px] h-2 bg-current rounded-full animate-pulse" />
+                    <span className="w-[2px] h-3 bg-current rounded-full animate-bounce" />
+                    <span className="w-[2px] h-1.5 bg-current rounded-full animate-pulse" />
+                  </span>
+                ) : (
+                  <Radio className="w-3.5 h-3.5" />
                 )}
+              </span>
+              <div className="min-w-0 leading-tight">
+                <div className="flex items-center gap-1">
+                  <span className="font-label text-[9px] font-bold uppercase tracking-wider text-mint tabular-nums shrink-0">
+                    {radio.station.freq}
+                  </span>
+                  {radio.isPlaying && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#4ADE80] animate-pulse shrink-0" />
+                  )}
+                </div>
+                <p className="font-body text-[11px] font-medium truncate text-light-on-primary">
+                  {radio.station.name}
+                </p>
               </div>
-              <p className="font-body text-[11px] font-medium truncate text-light-on-primary">
-                {radio.station.name}
-              </p>
+            </div>
+
+            <div className="flex items-center gap-0.5 shrink-0">
+              <button
+                id="lofi-prev-btn"
+                type="button"
+                onClick={() => lofiRadio.prevStation()}
+                title="Stasiun sebelumnya"
+                aria-label="Stasiun radio lo-fi sebelumnya"
+                className="inline-flex items-center justify-center w-6 h-6 rounded-full text-light-on-primary-container/85 hover:bg-white/15 hover:text-light-on-primary transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                id="lofi-play-btn"
+                type="button"
+                onClick={() => lofiRadio.toggle()}
+                title={radio.isPlaying ? 'Jeda Radio Lo-Fi' : 'Putar Radio Lo-Fi'}
+                aria-label={radio.isPlaying ? 'Jeda radio lo-fi' : 'Putar radio lo-fi'}
+                className={`inline-flex items-center justify-center w-7 h-7 rounded-full transition-colors cursor-pointer shadow-sm ${
+                  radio.isPlaying
+                    ? 'bg-mint text-on-mint hover:bg-butter hover:text-on-butter'
+                    : 'bg-white/15 text-light-on-primary hover:bg-mint hover:text-on-mint'
+                }`}
+              >
+                {radio.isPlaying ? (
+                  <Pause className="w-3.5 h-3.5 fill-current" />
+                ) : (
+                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                )}
+              </button>
+
+              <button
+                id="lofi-next-btn"
+                type="button"
+                onClick={() => lofiRadio.nextStation()}
+                title="Stasiun berikutnya"
+                aria-label="Stasiun radio lo-fi berikutnya"
+                className="inline-flex items-center justify-center w-6 h-6 rounded-full text-light-on-primary-container/85 hover:bg-white/15 hover:text-light-on-primary transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-0.5 shrink-0">
-            <button
-              id="lofi-prev-btn"
-              type="button"
-              onClick={() => lofiRadio.prevStation()}
-              title="Stasiun sebelumnya"
-              aria-label="Stasiun radio lo-fi sebelumnya"
-              className="inline-flex items-center justify-center w-6 h-6 rounded-full text-light-on-primary-container/85 hover:bg-white/15 hover:text-light-on-primary transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              id="lofi-play-btn"
-              type="button"
-              onClick={() => lofiRadio.toggle()}
-              title={radio.isPlaying ? 'Jeda Radio Lo-Fi' : 'Putar Radio Lo-Fi'}
-              aria-label={radio.isPlaying ? 'Jeda radio lo-fi' : 'Putar radio lo-fi'}
-              className={`inline-flex items-center justify-center w-7 h-7 rounded-full transition-colors cursor-pointer shadow-sm ${
-                radio.isPlaying
-                  ? 'bg-mint text-on-mint hover:bg-butter hover:text-on-butter'
-                  : 'bg-white/15 text-light-on-primary hover:bg-mint hover:text-on-mint'
-              }`}
-            >
-              {radio.isPlaying ? (
-                <Pause className="w-3.5 h-3.5 fill-current" />
-              ) : (
-                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-              )}
-            </button>
-
-            <button
-              id="lofi-next-btn"
-              type="button"
-              onClick={() => lofiRadio.nextStation()}
-              title="Stasiun berikutnya"
-              aria-label="Stasiun radio lo-fi berikutnya"
-              className="inline-flex items-center justify-center w-6 h-6 rounded-full text-light-on-primary-container/85 hover:bg-white/15 hover:text-light-on-primary transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-
+          <div className="flex items-center gap-1.5">
             <button
               id="lofi-mute-btn"
               type="button"
               onClick={() => lofiRadio.toggleMute()}
-              title={radio.muted ? 'Bunyikan radio' : 'Bisukan radio'}
-              aria-label={radio.muted ? 'Bunyikan radio lo-fi' : 'Bisukan radio lo-fi'}
-              className="inline-flex items-center justify-center w-6 h-6 rounded-full text-light-on-primary-container/80 hover:bg-white/15 hover:text-light-on-primary transition-colors cursor-pointer"
+              title={radio.muted || radio.volume === 0 ? 'Bunyikan radio' : 'Bisukan radio'}
+              aria-label={radio.muted || radio.volume === 0 ? 'Bunyikan radio lo-fi' : 'Bisukan radio lo-fi'}
+              className="inline-flex items-center justify-center w-5 h-5 rounded-full text-light-on-primary-container/80 hover:bg-white/15 hover:text-light-on-primary transition-colors cursor-pointer shrink-0"
             >
-              {radio.muted ? (
+              {radio.muted || radio.volume === 0 ? (
                 <VolumeX className="w-3.5 h-3.5 text-[#F87171]" />
+              ) : radio.volume < 0.5 ? (
+                <Volume1 className="w-3.5 h-3.5" />
               ) : (
                 <Volume2 className="w-3.5 h-3.5" />
               )}
             </button>
+
+            <input
+              id="lofi-volume-slider"
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={radio.muted ? 0 : Math.round(radio.volume * 100)}
+              onChange={(event) => lofiRadio.setVolume(Number(event.target.value) / 100)}
+              aria-label="Volume radio lo-fi"
+              title={`Volume Radio Lo-Fi: ${radio.muted ? 0 : Math.round(radio.volume * 100)}%`}
+              className="flex-1 h-1.5 rounded-full accent-mint bg-white/15 cursor-pointer"
+            />
+
+            <span
+              id="lofi-volume-value"
+              className="w-7 text-right font-label text-[9px] font-semibold tabular-nums text-light-on-primary-container/85 shrink-0"
+            >
+              {radio.muted ? 0 : Math.round(radio.volume * 100)}%
+            </span>
           </div>
         </div>
       </div>

@@ -14,6 +14,27 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.20',
+    title: 'Pengatur Volume & 10 Stasiun Radio Lo-Fi di Mode Mini',
+    date: '2026-12-21',
+    summary:
+      'Volume Radio Lo-Fi di Mode Mini kini dapat diatur dengan slider persentase yang tersimpan otomatis, dan koleksi lagu diperbanyak menjadi 10 stasiun.',
+    items: [
+      {
+        category: 'new',
+        text: 'Menambahkan slider volume (0%–100%) dengan indikator persentase dan ikon volume dinamis pada pemutar Radio Lo-Fi di Mode Mini.',
+      },
+      {
+        category: 'new',
+        text: 'Memperbanyak koleksi Radio Lo-Fi dari 4 menjadi 10 stasiun (Sunset Balcony, Neon Subway, Quiet Library, Warm Vinyl, Coastal Breeze, Starlight Attic).',
+      },
+      {
+        category: 'improved',
+        text: 'Pengaturan volume Radio Lo-Fi kini tersimpan otomatis di perangkat sehingga tidak reset saat aplikasi dibuka kembali.',
+      },
+    ],
+  },
+  {
     version: '0.1.19',
     title: 'Pemutar Radio Lo-Fi di Bagian Bawah Mode Mini',
     date: '2026-12-21',
