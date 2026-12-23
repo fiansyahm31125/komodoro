@@ -331,6 +331,28 @@ fn show_main_window(app: &AppHandle) {
     }
 }
 
+#[tauri::command]
+fn popup_window(app: AppHandle) -> Result<(), String> {
+    if let Some(win) = app.get_webview_window("main") {
+        let was_on_top = win.is_always_on_top().unwrap_or(false);
+        let _ = win.unminimize();
+        let _ = win.show();
+        if !was_on_top {
+            let _ = win.set_always_on_top(true);
+        }
+        let _ = win.set_focus();
+        let _ = win.request_user_attention(Some(tauri::UserAttentionType::Informational));
+        if !was_on_top {
+            let win_clone = win.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(800));
+                let _ = win_clone.set_always_on_top(false);
+            });
+        }
+    }
+    Ok(())
+}
+
 fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let show_item = MenuItem::with_id(app, "show", "Tampilkan Komodoro", true, None::<&str>)?;
     let quit_item = MenuItem::with_id(app, "quit", "Keluar", true, None::<&str>)?;
@@ -456,7 +478,8 @@ fn main() {
             send_telegram_message,
             fetch_release_notes,
             set_mini_mode,
-            reset_window_size
+            reset_window_size,
+            popup_window
         ])
         .run(tauri::generate_context!())
         .expect("error while running Komodoro");

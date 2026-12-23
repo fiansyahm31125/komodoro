@@ -14,6 +14,19 @@ export interface ReleaseNoteEntry {
 
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    version: '0.1.21',
+    title: 'Auto Popup Saat Timer Selesai di Background',
+    date: '2026-12-23',
+    summary:
+      'Jendela Komodoro kini otomatis muncul kembali ke depan saat timer mencapai 00:00 (ganti sesi), meski sedang di-minimize atau disembunyikan ke system tray.',
+    items: [
+      {
+        category: 'new',
+        text: 'Menambahkan auto popup (restore, tampil, fokus, dan sorot taskbar) saat sesi fokus atau istirahat berakhir ketika aplikasi berjalan di background.',
+      },
+    ],
+  },
+  {
     version: '0.1.20',
     title: 'Pengatur Volume & 10 Stasiun Radio Lo-Fi di Mode Mini',
     date: '2026-12-21',

@@ -130,6 +130,10 @@ export default function App() {
     const currentMode = modeRef.current;
     const currentState = stateRef.current;
 
+    if (isTauri()) {
+      void invoke('popup_window').catch(() => {});
+    }
+
     if (currentState.settings.soundEnabled) {
       playSessionChime(
         currentMode === 'focus' ? 'focus-done' : 'break-done',
